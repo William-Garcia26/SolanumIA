@@ -1,0 +1,53 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# JavaScript / Vite
+node_modules/
+.npm-cache/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Data, notebooks and model artifacts (keep documentation/manifests tracked)
+data/raw/
+data/interim/
+data/processed/
+data/external/
+model_artifacts/*
+!model_artifacts/.gitkeep
+reports/generated/
+*.h5
+*.keras
+*.onnx
+*.tflite
+*.ckpt
+
+# Databases and runtime files
+*.db
+*.sqlite
+*.sqlite3
+postgres_data/
+logs/
+*.log
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
