@@ -1,6 +1,8 @@
 # Contrato de experiencia inicial
 
-Este contrato cubre la aplicacion base; se ampliara cuando el protocolo defina flujos de carga, historial y diagnostico.
+Este contrato cubre la aplicación base; se ampliará cuando el protocolo defina
+los flujos públicos de carga y presentación de resultados. El historial queda
+fuera del alcance B2A.
 
 ## Fuentes de contexto
 
@@ -8,8 +10,8 @@ Este contrato cubre la aplicacion base; se ampliara cuando el protocolo defina f
 | --- | --- | --- |
 | Proposito y poblacion | Solicitud de Fase 1 | Confirmado |
 | Protocolo academico | Pendiente de incorporar al repositorio | Bloqueante para reglas clinicas/agronomicas |
-| Persistencia y retencion | No definida | Pendiente |
-| Autenticacion y permisos | No definida | Pendiente |
+| Persistencia y retención | No requerida para el flujo anónimo; condicionada a necesidad aprobada | Pendiente si se justifica |
+| Registro, autenticación y permisos | Fuera de alcance público B2A | No implementar |
 
 ## Navegacion y estados
 
@@ -21,4 +23,8 @@ Este contrato cubre la aplicacion base; se ampliara cuando el protocolo defina f
 
 ## Decisiones diferidas
 
-No se define aun carga de imagenes, consentimiento, resultados, recomendaciones, eliminacion, cuentas ni persistencia. Esas capacidades requieren fuente academica y politica de privacidad antes de una implementacion de interfaz.
+No se definen aún los detalles de carga de imágenes, consentimiento,
+presentación de resultados, recomendaciones o eliminación. El flujo B2A no
+incluye cuentas, roles, historial ni persistencia por defecto. Una futura
+persistencia exige fuente académica y política de privacidad antes de una
+implementación de interfaz.

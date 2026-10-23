@@ -6,7 +6,7 @@
 - Node.js LTS y npm.
 - Docker Compose solo si se va a revisar la configuracion declarativa.
 
-## Configuracion
+## Configuración de desarrollo
 
 Copie `.env.example` a `.env`. No rellene `DATABASE_URL` ni `POSTGRES_PASSWORD` si no va a activar persistencia local. Nunca reutilice secretos de produccion en desarrollo.
 
@@ -37,6 +37,20 @@ npm run build
 ```
 
 El frontend utiliza `VITE_API_BASE_URL`; si no se define usa `http://localhost:8000/api/v1` durante desarrollo.
+
+## Diseño de demostración local (pendiente de implementación)
+
+La demostración se preparará en la computadora de presentación con el frontend,
+FastAPI y un artefacto de inferencia evaluado disponibles localmente. No debe
+requerir PostgreSQL, Docker, GPU, Internet ni otros servicios externos para
+procesar una fotografía después de preparar el entorno.
+
+La configuración de demostración se mantendrá separada de `development` y de
+un futuro `deployment`. Si falta el artefacto local o no puede inicializarse,
+la demostración debe fallar explícitamente; no se aceptan resultados
+pregrabados ni sustitutos de IA. Los comandos, variables y verificación de ese
+perfil se documentarán cuando se implemente, junto con pruebas de operación sin
+conexión, CPU y navegadores.
 
 ## Datos y modelos
 
