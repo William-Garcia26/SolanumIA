@@ -1,5 +1,19 @@
 # Paquete de Machine Learning
 
-Este paquete separa la investigacion reproducible de la API. Sus modulos no descargan datasets, no cargan pesos desde internet y no entrenan por efecto de importacion.
+Este paquete separa la investigación reproducible de la API. Sus módulos no descargan datasets, no cargan pesos desde internet y no entrenan por efecto de importación.
 
-Las funciones que dependen del inventario real se declaran de forma explicita como pendientes. Antes de implementarlas se debe revisar el protocolo, inspeccionar las dos fuentes de datos y conservar etiquetas y procedencia en los manifiestos.
+## Inspección B3A
+
+`solanumia_ml.datasets` declara las fuentes previstas, incluida su URL original de Kaggle. `solanumia_ml.manifests.inspect_dataset(root, source)` hace una inspección de solo lectura de una copia local ya autorizada:
+
+- descubre las carpetas y conserva la ruta de etiqueta original, sin renombrarla;
+- retiene únicamente rutas cuya etiqueta identifica tomate/tomate y registra las etiquetas de otros cultivos excluidas;
+- valida cada archivo con extensión de imagen, informa los que no decodifican, y registra formato, tamaño y modo;
+- calcula SHA-256 para detectar duplicados exactos (también al combinar registros de fuentes) y un *average hash* para preparar la revisión de posibles casi duplicados;
+- conserva `source_id`, nombre y URL de fuente por registro.
+
+`write_inspection_manifest` produce JSON estable: no añade fecha, rutas absolutas ni datos derivados del orden del sistema de archivos. Los manifiestos se escriben en `data/manifests/`; las imágenes permanecen fuera de Git.
+
+`solanumia_ml.labels` permite registrar, después de la revisión científica, el mapeo `(source_id, original_label) → canonical_label`. Un identificador canónico puede estar presente en varias fuentes, sin sustituir las etiquetas ni la procedencia originales. No hay mapeos ni catálogo definitivo incluidos en B3A.
+
+Las particiones y el entrenamiento siguen explícitamente pendientes: deben partir del manifiesto inspeccionado y del protocolo de [inspección de datasets](../docs/dataset-inspection-protocol.md).
