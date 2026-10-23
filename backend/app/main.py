@@ -3,9 +3,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.openapi import install_openapi_contracts
 from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.errors import AppError, app_error_handler
+from app.schemas.errors import ValidationErrorDetails, ValidationErrorResponse, ValidationIssue
 
 
 def create_app() -> FastAPI:
@@ -22,18 +24,28 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(_, exc: RequestValidationError) -> JSONResponse:
+        issues = [
+            ValidationIssue(
+                loc=issue.get("loc", []),
+                msg=issue.get("msg", "Invalid value"),
+                type=issue.get("type", "validation_error"),
+            )
+            for issue in exc.errors()
+        ]
+        response = ValidationErrorResponse(
+            error={
+                "code": "validation_error",
+                "message": "La solicitud no es valida.",
+                "details": ValidationErrorDetails(issues=issues).model_dump(by_alias=True),
+            }
+        )
         return JSONResponse(
             status_code=422,
-            content={
-                "error": {
-                    "code": "validation_error",
-                    "message": "La solicitud no es valida.",
-                    "details": {"issues": exc.errors()},
-                }
-            },
+            content=response.model_dump(mode="json", by_alias=True),
         )
 
     app.include_router(api_router, prefix=settings.api_v1_prefix)
+    install_openapi_contracts(app, settings.api_v1_prefix)
     return app
 
 
