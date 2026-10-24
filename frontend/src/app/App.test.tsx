@@ -1,7 +1,9 @@
 
+
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+
 import { App } from "./App";
 
 function renderRoute(path: string) {
@@ -55,7 +57,29 @@ describe("App navigation", () => {
     ).toBeInTheDocument();
   });
 
-  it.each(["resultados", "historial", "acceso"])(
+  it("shows the empty results page at /resultados", () => {
+    renderRoute("/resultados");
+
+    expect(
+      screen.getByRole("heading", {
+        name: "Resultado del análisis",
+      }),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByText("Aún no hay un resultado para mostrar."),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("link", {
+        name: "Seleccionar una fotografía",
+      }),
+    ).toHaveAttribute("href", "/analizar");
+
+    expect(screen.getAllByRole("banner")).toHaveLength(1);
+  });
+
+  it.each(["historial", "acceso"])(
     "keeps /%s pending",
     (path) => {
       renderRoute(`/${path}`);

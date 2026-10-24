@@ -5,6 +5,8 @@ import { HomePage } from "../pages/HomePage";
 import { AnalysisPage } from "../pages/AnalysisPage";
 import { PendingPage } from "../pages/PendingPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
+import ResultsPage from "../pages/ResultPage";
+
 
 export function App() {
   return (
@@ -12,10 +14,7 @@ export function App() {
       <Route element={<Layout><Outlet /></Layout>}>
         <Route path="/" element={<HomePage />} />
         <Route path="/analizar" element={<AnalysisPage />} />
-        <Route
-          path="/resultados"
-          element={<PendingPage title="Resultados" />}
-        />
+        <Route path="/resultados" element={<ResultsPage />} />
         <Route
           path="/historial"
           element={<PendingPage title="Historial" />}
