@@ -17,3 +17,9 @@ Este paquete separa la investigación reproducible de la API. Sus módulos no de
 `solanumia_ml.labels` permite registrar, después de la revisión científica, el mapeo `(source_id, original_label) → canonical_label`. Un identificador canónico puede estar presente en varias fuentes, sin sustituir las etiquetas ni la procedencia originales. No hay mapeos ni catálogo definitivo incluidos en B3A.
 
 Las particiones y el entrenamiento siguen explícitamente pendientes: deben partir del manifiesto inspeccionado y del protocolo de [inspección de datasets](../docs/dataset-inspection-protocol.md).
+
+## Ejecución B3B
+
+`ml/scripts/inspect_b3b.py` aplica la inspección a una copia local de la variante multiclase de Tomato-Village. Esta fuente se declara como exclusivamente de tomate y su etiqueta es la carpeta hoja; las carpetas publicadas `train`, `test` y `val` se conservan en `image_path`, pero no se aceptan como prueba de independencia para una partición futura.
+
+El script escribe el manifiesto determinista, catálogo propuesto, propiedades de imagen, duplicados y resumen de casi duplicados. La lista completa de candidatos se mantiene fuera de Git; los informes rastreables contienen su conteo, agregación y una muestra de pares que cruzan las particiones publicadas.

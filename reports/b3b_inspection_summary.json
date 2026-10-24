@@ -1,0 +1,117 @@
+{
+  "cross_source": {
+    "exact_duplicate_group_count": 0,
+    "exact_duplicate_image_count": 0,
+    "near_duplicate_candidate_count": 2495,
+    "near_duplicate_candidate_limit": 100000,
+    "near_duplicate_candidates_may_be_truncated": false,
+    "near_duplicate_method": "8x8 average hash, Hamming distance <= 4; candidates require visual review."
+  },
+  "plantvillage": {
+    "class_counts": {
+      "Tomato_Bacterial_spot": 2127,
+      "Tomato_Early_blight": 1000,
+      "Tomato_Late_blight": 1909,
+      "Tomato_Leaf_Mold": 952,
+      "Tomato_Septoria_leaf_spot": 1771,
+      "Tomato_Spider_mites_Two_spotted_spider_mite": 1676,
+      "Tomato__Target_Spot": 1404,
+      "Tomato__Tomato_YellowLeaf__Curl_Virus": 3208,
+      "Tomato__Tomato_mosaic_virus": 373,
+      "Tomato_healthy": 1591
+    },
+    "exact_duplicate_group_count": 14,
+    "exact_duplicate_image_count": 28,
+    "excluded_non_tomato_labels": [
+      "Pepper__bell___Bacterial_spot",
+      "Pepper__bell___healthy",
+      "Potato___Early_blight",
+      "Potato___Late_blight",
+      "Potato___healthy"
+    ],
+    "image_count": 16011,
+    "invalid_images": [],
+    "manifest_sha256": "a2decf801ce32319ceb936b1e215e42373d466092ce7ad7310fde88c1342193b",
+    "near_duplicate_candidate_count": 11617,
+    "near_duplicate_candidate_limit": 100000,
+    "near_duplicate_candidates_may_be_truncated": false,
+    "near_duplicate_method": "8x8 average hash, Hamming distance <= 4; candidates require visual review.",
+    "original_labels": [
+      "Pepper__bell___Bacterial_spot",
+      "Pepper__bell___healthy",
+      "Potato___Early_blight",
+      "Potato___Late_blight",
+      "Potato___healthy",
+      "Tomato_Bacterial_spot",
+      "Tomato_Early_blight",
+      "Tomato_Late_blight",
+      "Tomato_Leaf_Mold",
+      "Tomato_Septoria_leaf_spot",
+      "Tomato_Spider_mites_Two_spotted_spider_mite",
+      "Tomato__Target_Spot",
+      "Tomato__Tomato_YellowLeaf__Curl_Virus",
+      "Tomato__Tomato_mosaic_virus",
+      "Tomato_healthy"
+    ],
+    "source": {
+      "label_is_leaf_folder": false,
+      "name": "PlantVillage",
+      "reference": "Kaggle: emmarex/plantdisease",
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "tomato_only": false,
+      "url": "https://www.kaggle.com/datasets/emmarex/plantdisease"
+    }
+  },
+  "plantvillage_zip": {
+    "archive_bytes": 689512690,
+    "archive_path": "data/raw/plantvillage/archive.zip",
+    "archive_sha256": "31503970274c82dd26ddb1decb8cf3e7d49bc0420b4281b23abc0201bffce097",
+    "file_count": 41278,
+    "top_level_directories": [
+      "PlantVillage",
+      "plantvillage"
+    ],
+    "uncompressed_bytes": 684461446
+  },
+  "schema_version": 2,
+  "tomato_village": {
+    "class_counts": {
+      "Early_blight": 496,
+      "Healthy": 216,
+      "Late_blight": 904,
+      "Leaf Miner": 1024,
+      "Magnesium Deficiency": 936,
+      "Nitrogen Deficiency": 360,
+      "Pottassium Deficiency": 72,
+      "Spotted Wilt Virus": 517
+    },
+    "exact_duplicate_group_count": 0,
+    "exact_duplicate_image_count": 0,
+    "excluded_non_tomato_labels": [],
+    "image_count": 4525,
+    "invalid_images": [],
+    "manifest_sha256": "8eb7815a98fcc62c95578e80ef880127abdd6d569254adaa417a918a651d4db9",
+    "near_duplicate_candidate_count": 10519,
+    "near_duplicate_candidate_limit": 100000,
+    "near_duplicate_candidates_may_be_truncated": false,
+    "near_duplicate_method": "8x8 average hash, Hamming distance <= 4; candidates require visual review.",
+    "original_labels": [
+      "Early_blight",
+      "Healthy",
+      "Late_blight",
+      "Leaf Miner",
+      "Magnesium Deficiency",
+      "Nitrogen Deficiency",
+      "Pottassium Deficiency",
+      "Spotted Wilt Virus"
+    ],
+    "source": {
+      "label_is_leaf_folder": true,
+      "name": "Tomato-Village",
+      "reference": "GitHub: mamta-joshi-gehlot/Tomato-Village",
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "tomato_only": true,
+      "url": "https://github.com/mamta-joshi-gehlot/Tomato-Village"
+    }
+  }
+}

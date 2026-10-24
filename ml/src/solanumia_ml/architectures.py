@@ -15,4 +15,6 @@ def build_architecture(_: ArchitectureName) -> None:
 
     No pretrained weights are requested and no output dimension is assumed in Fase 1.
     """
-    raise ExperimentalStepPending("Architecture construction requires approved class inventory and experiment config.")
+    raise ExperimentalStepPending(
+        "Architecture construction requires approved class inventory and experiment config."
+    )

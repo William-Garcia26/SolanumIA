@@ -10,4 +10,6 @@ def plan_group_split(group_ids: Iterable[str]) -> None:
     data and protocol; guessing them would invalidate the experiment.
     """
     del group_ids
-    raise ExperimentalStepPending("Group partitioning awaits approved dataset inventory and protocol rules.")
+    raise ExperimentalStepPending(
+        "Group partitioning awaits approved dataset inventory and protocol rules."
+    )

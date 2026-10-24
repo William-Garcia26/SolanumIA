@@ -29,9 +29,15 @@ data/raw/
 data/interim/
 data/processed/
 data/external/
+data/manifests/*_inspection.json
+data/manifests/*_near_duplicate_candidates.full.csv
 model_artifacts/*
 !model_artifacts/.gitkeep
 reports/generated/
+reports/b3b_*
+!reports/b3b_dataset_inspection.md
+!reports/b3b_tomato_canonical_catalog.csv
+!reports/b3b_inspection_summary.json
 *.h5
 *.keras
 *.onnx
