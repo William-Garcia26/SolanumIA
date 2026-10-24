@@ -48,7 +48,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
 
         <div className="bg-tomato/10 py-1 text-center text-xs font-semibold text-tomato">
-          Prototipo de demostración · resultados simulados
+          Prototipo de demostración · análisis pendiente de integración
         </div>
       </header>
 
