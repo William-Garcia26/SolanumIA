@@ -1,5 +1,4 @@
 import pytest
-
 from solanumia_ml.architectures import SUPPORTED_ARCHITECTURES, build_architecture
 from solanumia_ml.exceptions import ExperimentalStepPending
 

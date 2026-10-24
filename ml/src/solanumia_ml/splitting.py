@@ -11,6 +11,7 @@ from pathlib import Path
 
 from .exceptions import ExperimentalStepPending
 from .manifests import ManifestRecord
+from .visual_audit import AuditCandidate, validate_decision_export
 
 
 @dataclass(frozen=True, order=True)
@@ -59,6 +60,29 @@ class SplitPlanningPreview:
     warnings: tuple[StratificationWarning, ...]
 
 
+@dataclass(frozen=True)
+class GroupingRiskAudit:
+    """Traceable uncertainty summary; it never changes a grouping."""
+
+    exact_group_count: int
+    accepted_human_relation_count: int
+    pending_candidate_count: int
+    minority_labels: tuple[str, ...]
+    insufficient_source_coverage: tuple[str, ...]
+    conflicting_group_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class SplitSimulation:
+    """An in-memory, non-authoritative allocation proposal."""
+
+    seed: int
+    ratios: tuple[tuple[str, float], ...]
+    assignments: tuple[SplitAssignment, ...]
+    warnings: tuple[StratificationWarning, ...]
+    conflicting_group_ids: tuple[str, ...]
+
+
 def load_inspection_manifest_records(manifest_path: Path) -> tuple[ManifestRecord, ...]:
     """Read B3B's local inspection manifest without touching its source images."""
     payload = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -86,6 +110,11 @@ def prepare_grouped_records(
     keys = [_record_key(row) for row in rows]
     if len(set(keys)) != len(keys):
         raise ValueError("Manifest contains repeated (source_id, image_path) entries")
+    unknown_confirmed_keys = set(confirmed_groups).difference(keys)
+    if unknown_confirmed_keys:
+        raise ValueError("Confirmed group references an unknown manifest record")
+    if any(not isinstance(group, str) or not group for group in confirmed_groups.values()):
+        raise ValueError("Confirmed group identifiers must be non-empty strings")
     parent = {key: key for key in keys}
 
     def find(key: RecordKey) -> RecordKey:
@@ -137,6 +166,96 @@ def prepare_grouped_records(
     )
 
 
+def confirmed_groups_from_decisions(
+    payload: object, candidates: Iterable[AuditCandidate]
+) -> dict[RecordKey, str]:
+    """Turn only validated positive human decisions into stable group evidence.
+
+    ``fotografias_diferentes`` and ``pendiente_de_revision`` deliberately have no
+    grouping effect.  aHash is only used to identify a reviewed candidate here;
+    it is never used as evidence by itself.
+    """
+    decisions = validate_decision_export(payload, candidates)
+    parent: dict[RecordKey, RecordKey] = {}
+
+    def find(key: RecordKey) -> RecordKey:
+        parent.setdefault(key, key)
+        if parent[key] != key:
+            parent[key] = find(parent[key])
+        return parent[key]
+
+    for decision in decisions:
+        if decision["decision"] not in {
+            "duplicado_confirmado",
+            "fotografias_relacionadas",
+        }:
+            continue
+        first = _key_from_stable_id(decision["first_id"])
+        second = _key_from_stable_id(decision["second_id"])
+        first_root, second_root = find(first), find(second)
+        if first_root != second_root:
+            parent[max(first_root, second_root)] = min(first_root, second_root)
+    members: dict[RecordKey, list[RecordKey]] = defaultdict(list)
+    for key in parent:
+        members[find(key)].append(key)
+    return {
+        key: "reviewed:" + "|".join(
+            f"{item.source_id}:{item.image_path}" for item in sorted(group)
+        )
+        for group in members.values()
+        for key in group
+    }
+
+
+def audit_grouping_risk(
+    records: Iterable[ManifestRecord],
+    prepared_records: Iterable[SplitPlanningRecord],
+    decisions: Iterable[dict[str, str]] = (),
+    *,
+    candidates: Iterable[AuditCandidate] = (),
+    minimum_examples: int = 3,
+    minimum_sources: int = 2,
+) -> GroupingRiskAudit:
+    """Report known leakage and representation risks without resolving them."""
+    if minimum_examples < 1 or minimum_sources < 1:
+        raise ValueError("Minimum thresholds must be positive")
+    raw_rows, rows, decision_rows = tuple(records), tuple(prepared_records), tuple(decisions)
+    candidate_ids = {candidate.candidate_id for candidate in candidates}
+    exact_group_count = sum(
+        len(group) > 1
+        for group in _members_by_sha(raw_rows).values()
+    )
+    accepted = sum(
+        item.get("decision") in {"duplicado_confirmado", "fotografias_relacionadas"}
+        for item in decision_rows
+    )
+    decisions_by_candidate = {
+        item.get("candidate_id"): item.get("decision") for item in decision_rows
+    }
+    pending = (
+        sum(
+            decisions_by_candidate.get(candidate_id) in {None, "pendiente_de_revision"}
+            for candidate_id in candidate_ids
+        )
+        if candidate_ids
+        else sum(item.get("decision") == "pendiente_de_revision" for item in decision_rows)
+    )
+    counts = Counter(row.canonical_label for row in rows)
+    sources_by_label: dict[str, set[str]] = defaultdict(set)
+    labels_by_group: dict[str, set[str]] = defaultdict(set)
+    for row in rows:
+        sources_by_label[row.canonical_label].add(row.key.source_id)
+        labels_by_group[row.group_id].add(row.canonical_label)
+    return GroupingRiskAudit(
+        exact_group_count=exact_group_count,
+        accepted_human_relation_count=accepted,
+        pending_candidate_count=pending,
+        minority_labels=tuple(sorted(label for label, count in counts.items() if count < minimum_examples)),
+        insufficient_source_coverage=tuple(sorted(label for label, sources in sources_by_label.items() if len(sources) < minimum_sources)),
+        conflicting_group_ids=tuple(sorted(group for group, labels in labels_by_group.items() if len(labels) > 1)),
+    )
+
+
 def preview_group_split(
     records: Iterable[SplitPlanningRecord],
     *,
@@ -180,6 +299,64 @@ def stratification_warnings(
         )
         for label, groups in sorted(groups_by_label.items())
         if len(groups) < len(split_names)
+    )
+
+
+def simulate_group_split(
+    records: Iterable[SplitPlanningRecord],
+    *,
+    ratios: dict[str, float],
+    seed: int,
+) -> SplitSimulation:
+    """Simulate a deterministic group-level split without writing an artifact.
+
+    The greedy score balances every observed (canonical label, source) cell and
+    total split size.  Mixed-label groups remain indivisible and are reported.
+    """
+    rows = tuple(records)
+    _validate_prepared_records(rows)
+    _validate_ratios(ratios)
+    split_names = tuple(ratios)
+    by_group: dict[str, list[SplitPlanningRecord]] = defaultdict(list)
+    for row in rows:
+        by_group[row.group_id].append(row)
+    group_ids = sorted(by_group)
+    random.Random(seed).shuffle(group_ids)
+    total_cells = Counter((row.canonical_label, row.key.source_id) for row in rows)
+    total_records = len(rows)
+    assigned_cells: dict[str, Counter[tuple[str, str]]] = defaultdict(Counter)
+    assigned_sizes: Counter[str] = Counter()
+    selected: dict[str, str] = {}
+    for group_id in group_ids:
+        group_cells = Counter((row.canonical_label, row.key.source_id) for row in by_group[group_id])
+        def score(
+            split: str,
+            cells: Counter[tuple[str, str]] = group_cells,
+            member_count: int = len(by_group[group_id]),
+        ) -> tuple[float, float, str]:
+            cell_error = sum(
+                abs(assigned_cells[split][cell] + count - total * ratios[split])
+                for cell, count in cells.items()
+                for total in (total_cells[cell],)
+            )
+            size_error = abs(assigned_sizes[split] + member_count - total_records * ratios[split])
+            return (cell_error, size_error, split)
+        split = min(split_names, key=score)
+        selected[group_id] = split
+        assigned_cells[split].update(group_cells)
+        assigned_sizes[split] += len(by_group[group_id])
+    assignments = tuple(
+        SplitAssignment(row, selected[row.group_id])
+        for row in sorted(rows, key=lambda item: item.key)
+    )
+    validate_split_assignments(assignments)
+    conflicts = _conflicting_group_ids(rows)
+    return SplitSimulation(
+        seed=seed,
+        ratios=tuple(ratios.items()),
+        assignments=assignments,
+        warnings=stratification_warnings(rows, split_names=split_names),
+        conflicting_group_ids=conflicts,
     )
 
 
@@ -232,6 +409,35 @@ def _record_key(record: ManifestRecord) -> RecordKey:
     if not record.image_path:
         raise ValueError("Manifest record lacks image_path")
     return RecordKey(record.source_id, record.image_path)
+
+
+def _key_from_stable_id(value: str) -> RecordKey:
+    source_id, separator, image_path = value.partition(":")
+    if not separator or not source_id or not image_path:
+        raise ValueError("Invalid reviewed image reference")
+    return RecordKey(source_id, image_path)
+
+
+def _members_by_sha(records: Iterable[ManifestRecord]) -> dict[str, list[ManifestRecord]]:
+    members: dict[str, list[ManifestRecord]] = defaultdict(list)
+    for record in records:
+        if record.sha256:
+            members[record.sha256].append(record)
+    return members
+
+
+def _conflicting_group_ids(records: Iterable[SplitPlanningRecord]) -> tuple[str, ...]:
+    labels: dict[str, set[str]] = defaultdict(set)
+    for record in records:
+        labels[record.group_id].add(record.canonical_label)
+    return tuple(sorted(group for group, values in labels.items() if len(values) > 1))
+
+
+def _validate_ratios(ratios: dict[str, float]) -> None:
+    if len(ratios) < 2 or any(not name or value <= 0 for name, value in ratios.items()):
+        raise ValueError("Ratios require at least two named positive values")
+    if abs(sum(ratios.values()) - 1.0) > 1e-9:
+        raise ValueError("Ratios must sum to 1.0")
 
 
 def _validate_prepared_records(records: tuple[SplitPlanningRecord, ...]) -> None:

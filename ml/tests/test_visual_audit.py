@@ -2,7 +2,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from solanumia_ml.visual_audit import (
     AuditCandidate,
     ImageReference,
