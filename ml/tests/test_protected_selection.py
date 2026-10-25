@@ -122,3 +122,34 @@ def test_positive_human_relation_must_be_grouped_and_negative_does_not_merge():
     approvals = {row.group_id: GroupApproval(State.DESARROLLO_CANDIDATO, "r", "d", "e")
                  for row in grouped}
     assert len(select(config, raw, assignments, approvals, [edge], export, evidence).assignments) == 18
+
+
+@pytest.mark.parametrize("state", [State.RESERVADO_EVALUACION, State.CUARENTENA, State.PENDIENTE_DECISION])
+def test_each_non_development_state_is_excluded(state):
+    config, raw, _, _ = fixture()
+    raw.append(replace(raw[0], image_path="excluded.jpg", sha256="distinct"))
+    labels = {(c.source_id, c.original_label): str(c.index) for c in config.classes}
+    grouped = prepare_grouped_records(raw, labels)
+    assignments = [Assignment(row, state if row.key.image_path == "excluded.jpg"
+                              else State.DESARROLLO_CANDIDATO, "reviewed") for row in grouped]
+    approvals = {item.record.group_id: GroupApproval(item.state, "r", "d", "e") for item in assignments}
+    result = select(config, raw, assignments, approvals)
+    assert all(item.state == State.DESARROLLO_CANDIDATO for item in result.assignments)
+    assert all(item.record.key.image_path != "excluded.jpg" for item in result.assignments)
+
+
+def test_selection_cap_is_deterministic_and_preserves_complete_exact_groups():
+    config, raw, _, _ = fixture()
+    raw.extend(replace(raw[0], image_path=f"extra-{i}.jpg", sha256=f"extra-{i // 2}")
+               for i in range(730))
+    labels = {(c.source_id, c.original_label): str(c.index) for c in config.classes}
+    grouped = prepare_grouped_records(raw, labels)
+    assignments = [Assignment(row, State.DESARROLLO_CANDIDATO, "reviewed") for row in grouped]
+    approvals = {row.group_id: GroupApproval(State.DESARROLLO_CANDIDATO, "r", "d", "e") for row in grouped}
+    result = select(config, raw, assignments, approvals)
+    assert result == select(config, reversed(raw), reversed(assignments), approvals)
+    assert len(result.assignments) <= 720
+    assert len(result.class_counts) == 18 and all(count > 0 for _, _, count in result.class_counts)
+    selected = {item.record.key for item in result.assignments}
+    selected_groups = {item.record.group_id for item in result.assignments}
+    assert all(row.key in selected for row in grouped if row.group_id in selected_groups)

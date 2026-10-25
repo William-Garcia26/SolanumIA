@@ -50,3 +50,13 @@ def test_invalid_image_and_authorization_block(tmp_path):
         read_image(path)
     with pytest.raises(ExperimentalStepPending):
         run_preliminary_training(authorized=True)
+
+
+def test_official_training_and_evaluation_remain_blocked():
+    from solanumia_ml.evaluation import evaluate_experiment
+    from solanumia_ml.training import train_experiment
+
+    with pytest.raises(ExperimentalStepPending):
+        train_experiment(authorized=True)
+    with pytest.raises(ExperimentalStepPending):
+        evaluate_experiment()
