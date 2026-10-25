@@ -3,7 +3,6 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
-
 from solanumia_ml.manifests import ManifestRecord
 from solanumia_ml.splitting import (
     RecordKey,

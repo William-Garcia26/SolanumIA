@@ -1,5 +1,4 @@
 import pytest
-
 from solanumia_ml.authorization import (
     AuthorizationGate,
     GateStatus,

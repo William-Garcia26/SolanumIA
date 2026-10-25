@@ -1,7 +1,6 @@
 from pathlib import Path
 
 from PIL import Image
-
 from solanumia_ml.phash_pilot import hamming_distance, perceptual_hash
 
 
