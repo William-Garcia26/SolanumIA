@@ -36,9 +36,16 @@ export default function AnalyzeLeaf() {
   const galleryRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
-  const [consentOk, setConsentOk] = useState(
-    () => obtenerConsentimiento().respondido
+  const [consentOk, setConsentOk] = useState(() => {
+  const pendiente = localStorage.getItem(
+    "solanumia_privacidad_pendiente"
   );
+
+  return (
+    obtenerConsentimiento().respondido &&
+    pendiente !== "true"
+  );
+});
 
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
@@ -150,6 +157,12 @@ export default function AnalyzeLeaf() {
 
   function cambiarPrivacidad() {
     clearImage();
+
+    localStorage.setItem(
+      "solanumia_privacidad_pendiente",
+      "true"
+    );
+
     setConsentOk(false);
   }
 
@@ -169,7 +182,14 @@ export default function AnalyzeLeaf() {
 
       {!consentOk ? (
         <div className="rounded-xl border border-gray-200 bg-white p-6">
-          <ConsentPanel onDone={() => setConsentOk(true)} />
+          <ConsentPanel
+            onDone={() => {
+              localStorage.removeItem(
+                "solanumia_privacidad_pendiente"
+              );
+              setConsentOk(true);
+            }}
+          />
         </div>
       ) : (
         <>
