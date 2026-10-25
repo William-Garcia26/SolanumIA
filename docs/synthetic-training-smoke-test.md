@@ -28,3 +28,9 @@ Referencias de los conjuntos estudiados:
 - Gehlot, M. et al. (2023). [“Tomato-Village”: a dataset for end-to-end tomato disease detection in a real-world environment](https://doi.org/10.1007/s00530-023-01158-y). *Multimedia Systems*, 29, 3305–3328.
 
 La cita reconoce la procedencia académica; no constituye una licencia ni autorización de uso de los datos. Las condiciones de uso requieren verificación independiente.
+
+## Ejecutor sintético de varias épocas
+
+`run_synthetic_training(epochs=2, batch_size=2)` crea dos imágenes artificiales en un directorio temporal, las procesa por el adaptador existente y ejecuta hasta tres épocas en CPU con lotes de uno o dos elementos. Solo acepta esos dos argumentos enteros; no admite rutas, datos ni planes. Devuelve las pérdidas medias por época, el cambio máximo de pesos, la diferencia tras guardar y recuperar el modelo, la configuración, la semilla y la versión. Comprueba pérdidas, gradientes y parámetros finitos. El artefacto y las imágenes se eliminan al terminar; no se mide el pico de memoria, pero el número de imágenes y el tamaño del lote están acotados. La base permanece congelada y el clasificador se actualiza.
+
+Esta ejecución es una prueba técnica, no un modelo diagnóstico validado. No autoriza el uso de fotografías reales ni modifica las seis puertas B3C o los bloqueos oficiales.
