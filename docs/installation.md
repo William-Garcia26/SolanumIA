@@ -21,7 +21,8 @@ pytest
 ```
 
 Los requisitos usan la ruta local editable `../ml/lightweight`, resuelta desde
-`backend`; ejecute el comando anterior en ese directorio. Para instalar el ML
+`backend`; ejecute el comando anterior en ese directorio. Desde la raíz del
+repositorio, entre primero en `backend` antes de instalar los requisitos. Para instalar el ML
 completo, desde la raíz del repositorio instale primero el paquete local y luego
 el paquete ML en el mismo entorno:
 
