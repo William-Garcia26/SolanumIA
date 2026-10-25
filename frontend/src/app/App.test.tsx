@@ -1,6 +1,6 @@
 
 
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -19,27 +19,35 @@ describe("App navigation", () => {
     localStorage.clear();
   });
 
-  it("renders one layout and navigates to analysis", () => {
+  it("abre el dashboard de Hilary y navega a Analizar hoja", async () => {
     renderRoute("/");
 
-    const header = screen.getByRole("banner");
-    const nav = screen.getByRole("navigation", {
-      name: "Navegación principal",
-    });
-
-    fireEvent.click(
-      within(nav).getByRole("link", { name: "Analizar" }),
-    );
-
+    // La ruta principal ahora redirige al dashboard.
     expect(
-      screen.getByRole("heading", {
-        name: "Analizar una hoja",
+      await screen.findByRole("heading", {
+        name: "Cuidá tu cultivo desde la primera señal",
       }),
     ).toBeInTheDocument();
 
+    // Navegación del menú lateral de Hilary.
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Analizar hoja",
+      }),
+    );
+
+    // Debe abrir nuestra pantalla integrada.
+    expect(
+      screen.getByRole("heading", {
+        name: "Analizar hoja",
+        level: 1,
+      }),
+    ).toBeInTheDocument();
+
+    // Solo debe existir un encabezado principal.
     expect(screen.getAllByRole("banner")).toHaveLength(1);
-    expect(screen.getByRole("banner")).toBe(header);
   });
+
 
   it("supports direct entry to /analizar", () => {
     renderRoute("/analizar");

@@ -1,22 +1,34 @@
 
-import { Outlet, Route, Routes } from "react-router-dom";
-import AnalyzeLeaf from "../figma-ui/screens/CropManagement";
+import { Navigate, Outlet, Route, Routes } from "react-router-dom";
+
+// Nuestro frontend anterior (respaldo temporal)
 import { Layout } from "../components/layout/LovableLayout";
 import { HomePage } from "../pages/HomePage";
 import { AnalysisPage } from "../pages/AnalysisPage";
 import { PendingPage } from "../pages/PendingPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import ResultsPage from "../pages/ResultPage";
-import FigmaResults from "../figma-ui/screens/RiskDetection";
-import Recommendations from "../figma-ui/screens/AIPrediction";
-// Componentes visuales de Hilary (Figma Make)
+
+// Diseño de Hilary con nuestras funcionalidades
 import DashboardLayout from "../figma-ui/layouts/DashboardLayout";
 import MainDashboard from "../figma-ui/screens/MainDashboard";
+import AnalyzeLeaf from "../figma-ui/screens/CropManagement";
+import FigmaResults from "../figma-ui/screens/RiskDetection";
+import Recommendations from "../figma-ui/screens/AIPrediction";
+import Reports from "../figma-ui/screens/Reports";
+import UserProfile from "../figma-ui/screens/UserProfile";
+import Settings from "../figma-ui/screens/Settings";
 
 export function App() {
   return (
     <Routes>
-      {/* Aplicación funcional que ya desarrollamos */}
+      {/* Página inicial: diseño de Hilary */}
+      <Route
+        path="/"
+        element={<Navigate to="/dashboard" replace />}
+      />
+
+      {/* Aplicación anterior, conservada como respaldo */}
       <Route
         element={
           <Layout>
@@ -24,9 +36,17 @@ export function App() {
           </Layout>
         }
       >
-        <Route path="/" element={<HomePage />} />
-        <Route path="/analizar" element={<AnalysisPage />} />
-        <Route path="/resultados" element={<ResultsPage />} />
+        <Route path="/prototipo" element={<HomePage />} />
+
+        <Route
+          path="/analizar"
+          element={<AnalysisPage />}
+        />
+
+        <Route
+          path="/resultados"
+          element={<ResultsPage />}
+        />
 
         <Route
           path="/historial"
@@ -39,28 +59,22 @@ export function App() {
         />
       </Route>
 
-      {/* Dashboard de Hilary, utilizando el mismo React Router */}
-      <Route path="/dashboard" element={<DashboardLayout />}>
-        <Route
-          index
-          element={
-            <>
-              <div
-                role="note"
-                className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
-              >
-                <strong>Vista preliminar de Figma Make.</strong>{" "}
-                Las estadísticas y los datos de esta pantalla
-                son ejemplos de diseño, no análisis reales.
-              </div>
+      {/* Dashboard principal de SolanumIA */}
+      <Route
+        path="/dashboard"
+        element={<DashboardLayout />}
+      >
+        <Route index element={<MainDashboard />} />
 
-              <MainDashboard />
-            </>
-          }
+        <Route
+          path="crops"
+          element={<AnalyzeLeaf />}
         />
 
-        <Route path="crops" element={<AnalyzeLeaf />} />
-        <Route path="risks" element={<FigmaResults />} />
+        <Route
+          path="risks"
+          element={<FigmaResults />}
+        />
 
         <Route
           path="ai-predictions"
@@ -69,17 +83,17 @@ export function App() {
 
         <Route
           path="reports"
-          element={<PendingPage title="Reportes" />}
+          element={<Reports />}
         />
 
         <Route
           path="profile"
-          element={<PendingPage title="Perfil" />}
+          element={<UserProfile />}
         />
 
         <Route
           path="settings"
-          element={<PendingPage title="Configuración" />}
+          element={<Settings />}
         />
 
         <Route
@@ -88,7 +102,7 @@ export function App() {
         />
       </Route>
 
-      {/* Ruta inexistente */}
+      {/* Página no encontrada */}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
