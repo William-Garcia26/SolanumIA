@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { Mail, Lock, Leaf, Chrome } from "lucide-react";
+import { Mail, Lock, Leaf, Globe } from "lucide-react";
 
 export default function LoginScreen() {
   const navigate = useNavigate();
@@ -142,7 +142,7 @@ export default function LoginScreen() {
               type="button"
               className="w-full flex items-center justify-center gap-3 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Chrome className="w-5 h-5" />
+              <Globe className="w-5 h-5" />
               <span>Iniciar sesión con Google</span>
             </button>
 
