@@ -9,7 +9,6 @@ import {
   FileText,
   User,
   Settings,
-  Bell,
   Menu,
   X,
   Leaf,
@@ -18,9 +17,9 @@ import { useState } from "react";
 
 const menuItems = [
   { icon: Home, label: "Principal", path: "/dashboard" },
- // { icon: Cloud, label: "Weather", path: "/dashboard/weather" },
+  // { icon: Cloud, label: "Weather", path: "/dashboard/weather" },
   { icon: Sprout, label: "Analizar hoja", path: "/dashboard/crops" },
- // { icon: Radio, label: "Sensors", path: "/dashboard/sensors" },
+  // { icon: Radio, label: "Sensors", path: "/dashboard/sensors" },
   { icon: Radio, label: "Resultados", path: "/dashboard/risks" },
   { icon: Brain, label: "Recomendaciones", path: "/dashboard/ai-predictions" },
   //{ icon: AlertTriangle, label: "Alertas", path: "/dashboard/alerts" },
@@ -89,10 +88,9 @@ export default function DashboardLayout() {
                       className={`
                         w-full flex items-center gap-3 px-4 py-3 rounded-lg
                         transition-colors
-                        ${
-                          active
-                            ? "bg-[#2E7D32] text-white"
-                            : "text-gray-700 hover:bg-gray-100"
+                        ${active
+                          ? "bg-[#2E7D32] text-white"
+                          : "text-gray-700 hover:bg-gray-100"
                         }
                       `}
                     >
@@ -123,16 +121,23 @@ export default function DashboardLayout() {
               {menuItems.find((item) => isActive(item.path))?.label || "Dashboard"}
             </h2>
           </div>
-
           <div className="flex items-center gap-4">
-            <button className="relative p-2 text-gray-600 hover:text-gray-800 rounded-lg hover:bg-gray-100">
-              <Bell className="w-6 h-6" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+            <button
+              type="button"
+              onClick={() => navigate("/dashboard/profile")}
+              aria-label="Abrir perfil de demostración"
+              className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 transition-colors hover:bg-gray-50"
+            >
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2E7D32] text-white">
+                <User className="h-5 w-5" />
+              </div>
+
+              <span className="hidden text-sm font-medium sm:inline">
+                Modo demo
+              </span>
             </button>
-            <div className="w-10 h-10 bg-[#2E7D32] rounded-full flex items-center justify-center text-white font-semibold">
-              JP
-            </div>
           </div>
+
         </header>
 
         {/* Page Content */}
