@@ -334,12 +334,21 @@ def simulate_group_split(
             cells: Counter[tuple[str, str]] = group_cells,
             member_count: int = len(by_group[group_id]),
         ) -> tuple[float, float, str]:
+            # Compare the *change* in normalized squared deviation.  Scoring only
+            # the post-assignment absolute count error starves large-ratio splits:
+            # an already-filled 15% split appears closer to its target than an
+            # empty 70% split.  The delta instead rewards each assignment that
+            # moves a split toward its own requested proportion.
             cell_error = sum(
-                abs(assigned_cells[split][cell] + count - total * ratios[split])
+                ((assigned_cells[split][cell] + count) / total - ratios[split]) ** 2
+                - (assigned_cells[split][cell] / total - ratios[split]) ** 2
                 for cell, count in cells.items()
                 for total in (total_cells[cell],)
             )
-            size_error = abs(assigned_sizes[split] + member_count - total_records * ratios[split])
+            size_error = (
+                ((assigned_sizes[split] + member_count) / total_records - ratios[split]) ** 2
+                - (assigned_sizes[split] / total_records - ratios[split]) ** 2
+            )
             return (cell_error, size_error, split)
         split = min(split_names, key=score)
         selected[group_id] = split

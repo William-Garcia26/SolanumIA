@@ -1,7 +1,9 @@
 import json
+from collections import Counter
 from pathlib import Path
 
 import pytest
+
 from solanumia_ml.manifests import ManifestRecord
 from solanumia_ml.splitting import (
     RecordKey,
@@ -160,6 +162,20 @@ def test_simulation_is_reproducible_indivisible_and_reports_conflicts() -> None:
     duplicate_splits = {item.split for item in first.assignments if item.record.group_id == "duplicate"}
     assert len(duplicate_splits) == 1
     validate_split_assignments(first.assignments)
+
+
+def test_simulation_honors_requested_ratios_for_many_indivisible_records() -> None:
+    rows = [_prepared(f"{number}.jpg", f"group-{number}") for number in range(100)]
+    simulation = simulate_group_split(
+        rows,
+        ratios={"train": 0.70, "validation": 0.15, "test": 0.15},
+        seed=20261024,
+    )
+    assert Counter(item.split for item in simulation.assignments) == {
+        "train": 70,
+        "validation": 15,
+        "test": 15,
+    }
 
 
 def test_risk_audit_reports_exact_pending_minority_coverage_and_conflicts() -> None:
