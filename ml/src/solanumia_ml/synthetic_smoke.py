@@ -33,6 +33,30 @@ def synthetic_batch():
     return pixels, tf.constant([0], dtype=tf.int32)
 
 
+def _synthetic_training_step(model, pixels, labels):
+    """Check and apply one training step to an isolated synthetic batch."""
+    import tensorflow as tf
+
+    before = [tf.identity(weight) for weight in model.trainable_weights]
+    with tf.GradientTape() as tape:
+        output = model(pixels, training=True)
+        loss = tf.reduce_mean(tf.keras.losses.sparse_categorical_crossentropy(labels, output))
+    gradients = tape.gradient(loss, model.trainable_weights)
+    if (not bool(tf.math.is_finite(loss).numpy()) or not gradients
+            or any(gradient is None for gradient in gradients)
+            or any(not bool(tf.reduce_all(tf.math.is_finite(g)).numpy()) for g in gradients)):
+        raise RuntimeError('Non-finite loss or invalid gradients')
+    gradient_norm = float(tf.linalg.global_norm(gradients).numpy())
+    if gradient_norm <= 0:
+        raise RuntimeError('No nonzero gradient')
+    model.optimizer.apply_gradients(zip(gradients, model.trainable_weights))
+    change = max(float(tf.reduce_max(tf.abs(a - b)).numpy())
+                 for a, b in zip(before, model.trainable_weights))
+    if change <= 0 or tuple(output.shape) != (len(labels), len(first_experiment_config().classes)):
+        raise RuntimeError('Weights did not change or output shape is incorrect')
+    return loss, gradient_norm, change, output
+
+
 def run_synthetic_smoke_test() -> SyntheticSmokeResult:
     """Train one batch, verify gradients and round-trip a temporary model.
 
@@ -46,23 +70,7 @@ def run_synthetic_smoke_test() -> SyntheticSmokeResult:
         with tf.device('/CPU:0'):
             model = compile_preliminary_model(first_experiment_config())
             pixels, labels = synthetic_batch()
-            before = [tf.identity(weight) for weight in model.trainable_weights]
-            with tf.GradientTape() as tape:
-                output = model(pixels, training=True)
-                loss = tf.reduce_mean(tf.keras.losses.sparse_categorical_crossentropy(labels, output))
-            gradients = tape.gradient(loss, model.trainable_weights)
-            if (not bool(tf.math.is_finite(loss).numpy()) or not gradients
-                    or any(gradient is None for gradient in gradients)
-                    or any(not bool(tf.reduce_all(tf.math.is_finite(g)).numpy()) for g in gradients)):
-                raise RuntimeError('Non-finite loss or invalid gradients')
-            gradient_norm = float(tf.linalg.global_norm(gradients).numpy())
-            if gradient_norm <= 0:
-                raise RuntimeError('No nonzero gradient')
-            model.optimizer.apply_gradients(zip(gradients, model.trainable_weights))
-            change = max(float(tf.reduce_max(tf.abs(a - b)).numpy())
-                         for a, b in zip(before, model.trainable_weights))
-            if change <= 0 or tuple(output.shape) != (1, len(first_experiment_config().classes)):
-                raise RuntimeError('Weights did not change or output shape is incorrect')
+            loss, gradient_norm, change, output = _synthetic_training_step(model, pixels, labels)
             expected = model(pixels, training=False).numpy()
             with tempfile.TemporaryDirectory(prefix='solanumia-synthetic-') as directory:
                 path = Path(directory) / 'model.keras'
