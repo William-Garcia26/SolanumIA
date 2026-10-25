@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "solanumia-ml-lightweight"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["pillow>=10,<12"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+packages = ["solanumia_image_validation"]

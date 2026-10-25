@@ -6,6 +6,7 @@ dependencies = [
   "tensorflow==2.21.0",
   "keras==3.15.1",
   "pillow>=10,<12",
+  "solanumia-ml-lightweight>=0.1.0,<0.2",
 ]
 
 [project.optional-dependencies]
@@ -17,7 +18,7 @@ test = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "lightweight/src"]
 markers = [
   "tensorflow: tests that build and run TensorFlow architectures",
 ]

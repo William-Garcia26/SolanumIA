@@ -4,7 +4,7 @@
 
 La especificación vigente se publica en `GET /openapi.json` y su interfaz está
 en `GET /docs`. `GET /api/v1/health` está operativo; `POST /api/v1/diagnoses`
-está registrado únicamente para responder 503 sin procesar imágenes.
+recibe y valida fotografías, pero todavía no realiza análisis: una imagen válida recibe 503.
 
 Este es el contrato objetivo de B2A, pendiente de implementación completa.
 Las operaciones de negocio aún marcadas `planned` no tienen handler: invocarlas
@@ -14,7 +14,7 @@ ahora devuelve `404`, y no deben presentarse como capacidades funcionales.
 
 | Ruta | Entrada prevista | Respuesta prevista | Codigos futuros documentados |
 | --- | --- | --- | --- |
-| `POST /api/v1/diagnoses` | Futuro: `multipart/form-data`; `image` requerido y `client_request_id` opcional | Futuro: `AnalysisResponse` | Actualmente 503; futuros: 200, 400, 415, 422, 503 |
+| `POST /api/v1/diagnoses` | `multipart/form-data`; `image` requerido y `client_request_id` opcional | Validación técnica; análisis no disponible | 400, 413, 415, 422, 503, 500 |
 | `GET /api/v1/catalog` | Sin cuerpo | `CatalogResponse` | 200, 503 |
 
 Los códigos futuros describen el comportamiento esperado al implementar cada operación.
@@ -32,6 +32,38 @@ siguen sin handler y devuelven `404` en el estado actual. Para B2A están fuera
 de alcance y no deben anunciarse como operaciones disponibles; la futura
 alineación de OpenAPI los retirará, no los implementará.
 
+## Recepción de fotografías
+
+```sh
+curl -X POST http://localhost:8000/api/v1/diagnoses \
+  -F "image=@hoja.jpg;type=image/jpeg" -F "client_request_id=ejemplo"
+```
+
+Se aceptan JPEG (`.jpg`, `.jpeg`, `image/jpeg`) y PNG (`.png`, `image/png`),
+con extensión, MIME y contenido coherentes. El límite predeterminado es 10 MiB,
+configurable mediante `IMAGE_MAX_BYTES` (1 a 50 MiB). Cada dimensión debe ser
+al menos 32 y como máximo 20 000 píxeles; el total no puede superar 20 millones.
+Se comprueba y decodifica el archivo completo y se convierte a RGB en memoria.
+La imagen no se conserva; el formulario temporal se cierra tras la solicitud.
+
+La entrada ASGI limita el cuerpo completo a `IMAGE_MAX_BYTES` más 64 KiB
+para límites multipart, cabeceras de partes y campos; cuenta los bytes recibidos
+sin depender de `Content-Length`. El archivo se comprueba además por separado.
+Starlette puede usar archivos temporales mientras procesa las partes, que se
+cierran al terminar o rechazar la solicitud. Este límite no evita por sí solo
+el agotamiento por muchas solicitudes concurrentes, conexiones lentas o buffers
+del servidor. En producción se necesitan límites de concurrencia, tiempos y
+recursos en la infraestructura de despliegue.
+
+Una imagen vacía, corrupta o con dimensiones inválidas recibe 400; el tamaño
+excesivo recibe 413; el formato o metadatos incompatibles reciben 415. Si falta
+`image`, se responde 422 con `validation_error` y `details.issues`. Una imagen
+válida recibe 503 `analysis_unavailable`. Los errores inesperados reciben 500
+sin detalles internos. Todos usan el sobre `error` documentado abajo.
+
+La futura interfaz de cámara o galería puede enviar el archivo con este mismo
+formulario y su MIME real. No existe aún diagnóstico funcional ni historial.
+
 ## Diagnostico y catalogo
 
 El contrato interno `DetectorResult` identifica el artefacto detector y distingue
@@ -39,7 +71,7 @@ El contrato interno `DetectorResult` identifica el artefacto detector y distingu
 Un detector validado es condición previa para enviar `TOMATO_LEAF` al clasificador;
 los otros resultados deben pedir otra fotografía. La conexión futura deberá conservar
 la identidad de ambos modelos y la fotografía en la trazabilidad. Actualmente no hay
-detector ni clasificador conectados y la ruta siempre devuelve `analysis_unavailable`.
+detector ni clasificador conectados y la ruta devuelve `analysis_unavailable` después de validar la imagen.
 
 `AnalysisResponse` conserva la fotografia observada (`PhotoMetadata`), la
 identidad/version del artefacto (`ModelIdentity` cuando aplique), advertencias

@@ -20,6 +20,19 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
+Los requisitos usan la ruta local editable `../ml/lightweight`, resuelta desde
+`backend`; ejecute el comando anterior en ese directorio. Para instalar el ML
+completo, desde la raíz del repositorio instale primero el paquete local y luego
+el paquete ML en el mismo entorno:
+
+```powershell
+cd ml
+pip install -e ./lightweight
+pip install ".[test]"
+```
+
+El paquete ligero expone `solanumia_image_validation` y no depende de TensorFlow.
+
 Para iniciar manualmente, cuando corresponda:
 
 ```powershell

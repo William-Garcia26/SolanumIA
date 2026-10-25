@@ -19,11 +19,14 @@ def test_planned_operations_and_unavailable_analysis_are_documented() -> None:
         "active_paths": ["/api/v1/health", "/api/v1/diagnoses"],
         "planned_operations_are_not_registered": True,
     }
-    assert analysis_operation["x-solanumia-implementation-status"] == "unavailable"
+    assert analysis_operation["x-solanumia-implementation-status"] == "validation_only"
+    assert "200" not in analysis_operation["responses"]
+    assert {"400", "413", "415", "422", "500", "503"} <= analysis_operation["responses"].keys()
     assert "multipart/form-data" in analysis_operation["requestBody"]["content"]
-    assert analysis_operation["requestBody"]["content"]["multipart/form-data"]["schema"][
-        "required"
-    ] == ["image"]
+    body_ref = analysis_operation["requestBody"]["content"]["multipart/form-data"]["schema"]["$ref"]
+    body = schema["components"]["schemas"][body_ref.rsplit("/", 1)[-1]]
+    assert body["required"] == ["image"]
+    assert {"image", "client_request_id"} <= body["properties"].keys()
     assert "AnalysisResponse" in schema["components"]["schemas"]
     assert "CatalogResponse" in schema["components"]["schemas"]
     assert "ValidationErrorResponse" in schema["components"]["schemas"]
@@ -39,16 +42,7 @@ def test_planned_operations_and_unavailable_analysis_are_documented() -> None:
         schema["paths"][path][method]["x-solanumia-implementation-status"] == "planned"
         for path, method in planned_operations.items()
     )
-    response = client.post("/api/v1/diagnoses", files={"image": ("leaf.jpg", b"image")})
-    assert response.status_code == 503
-    assert response.json() == {
-        "error": {
-            "code": "analysis_unavailable",
-            "message": "El análisis de imágenes no está disponible en este momento.",
-            "details": {},
-        }
-    }
-    assert client.post("/api/v1/diagnoses").status_code == 503
+    assert client.post("/api/v1/diagnoses").status_code == 422
 
 
 def test_validation_error_handler_uses_the_documented_envelope() -> None:
