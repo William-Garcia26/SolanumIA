@@ -8,9 +8,19 @@ dependencies = [
   "pillow>=10,<12",
 ]
 
+[project.optional-dependencies]
+test = [
+  "numpy",
+  "pytest>=8,<9",
+  "ruff",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = [
+  "tensorflow: tests that build and run TensorFlow architectures",
+]
 
 [tool.ruff]
 src = ["src"]

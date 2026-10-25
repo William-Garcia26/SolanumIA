@@ -21,6 +21,7 @@ def test_each_architecture_declares_its_keras_preprocessing_contract() -> None:
     assert preprocessing_for("ResNet50").endswith("resnet50.preprocess_input")
 
 
+@pytest.mark.tensorflow
 @pytest.mark.parametrize("architecture", SUPPORTED_ARCHITECTURES)
 def test_architecture_builds_with_catalog_output_count_and_accepts_synthetic_tensor(
     architecture: str,

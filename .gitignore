@@ -6,6 +6,8 @@
 *.key
 
 # Python
+/ml/build/
+/ml/src/*.egg-info/
 __pycache__/
 *.py[cod]
 .pytest_cache/
