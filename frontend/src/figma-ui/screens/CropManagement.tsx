@@ -1,293 +1,455 @@
-//Analizar Hoja
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
+  AlertTriangle,
+  Camera,
+  CircleCheck,
+  FileImage,
+  FlaskConical,
   ImagePlus,
+  Leaf,
+  LoaderCircle,
+  RotateCcw,
+  ScanSearch,
   Upload,
   X,
-  ScanSearch,
-  Leaf,
-  FlaskConical,
-  CircleCheck,
-  AlertTriangle,
-  RotateCcw,
-  FileImage,
 } from "lucide-react";
 
+import { ConsentPanel } from "../../components/analysis/ConsentPanel";
+import { obtenerConsentimiento } from "../../services/consentService";
+import { analizarHoja } from "../../services/analysisService";
+import { sesionAnalisis } from "../../services/analysisSession";
+
+const MAX_SIZE = 8 * 1024 * 1024;
+const MIN_SIZE = 10 * 1024;
+
+const ALLOWED_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
+
 export default function AnalyzeLeaf() {
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
+
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const [consentOk, setConsentOk] = useState(
+    () => obtenerConsentimiento().respondido
+  );
 
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [preview, setPreview] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState("");
 
-  const handleImage = (file?: File) => {
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      setError("Selecciona un archivo de imagen válido.");
-      return;
-    }
-
-    if (file.size > 10 * 1024 * 1024) {
-      setError("La imagen no debe superar los 10 MB.");
-      return;
-    }
-
-    if (preview) URL.revokeObjectURL(preview);
-
-    setSelectedImage(file);
-    setPreview(URL.createObjectURL(file));
-    setError("");
-  };
-
-  const clearImage = () => {
-    if (preview) URL.revokeObjectURL(preview);
-
-    setSelectedImage(null);
-    setPreview(null);
-    setError("");
-    setIsAnalyzing(false);
-
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
-  const handleAnalyze = () => {
+  // Crear y liberar la vista previa de la fotografía.
+  useEffect(() => {
     if (!selectedImage) {
-      setError("Primero selecciona una fotografía de la hoja.");
+      setPreview("");
       return;
     }
 
-    setError(
-      "La imagen está lista. Conecta aquí el modelo de IA para obtener el diagnóstico."
-    );
-  };
+    const url = URL.createObjectURL(selectedImage);
+    setPreview(url);
+
+    return () => URL.revokeObjectURL(url);
+  }, [selectedImage]);
+
+  // Cancelar el análisis si el usuario sale de la pantalla.
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  function handleImage(file?: File) {
+    if (!file || isAnalyzing || !consentOk) return;
+
+    setError("");
+
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setError("Selecciona una fotografía JPG, PNG o WEBP.");
+      return;
+    }
+
+    if (file.size > MAX_SIZE) {
+      setError("La fotografía no debe superar los 8 MB.");
+      return;
+    }
+
+    if (file.size < MIN_SIZE) {
+      setError("La fotografía es demasiado pequeña.");
+      return;
+    }
+
+    // No conservar un resultado anterior al cambiar la fotografía.
+    sesionAnalisis.limpiar();
+    setSelectedImage(file);
+  }
+
+  function clearImage() {
+    abortRef.current?.abort();
+    abortRef.current = null;
+
+    setIsAnalyzing(false);
+    setSelectedImage(null);
+    setPreview("");
+    setError("");
+
+    sesionAnalisis.limpiar();
+
+    if (cameraRef.current) {
+      cameraRef.current.value = "";
+    }
+
+    if (galleryRef.current) {
+      galleryRef.current.value = "";
+    }
+  }
+
+  async function handleAnalyze() {
+    if (!selectedImage || isAnalyzing || !consentOk) return;
+
+    const file = selectedImage;
+    const controller = new AbortController();
+
+    abortRef.current = controller;
+    setIsAnalyzing(true);
+    setError("");
+
+    try {
+      const resultado = await analizarHoja(
+        file,
+        controller.signal
+      );
+
+      if (controller.signal.aborted) return;
+
+      // Guardar temporalmente el resultado de demostración.
+      sesionAnalisis.guardar(resultado, file);
+
+      navigate("/dashboard/risks");
+    } catch (err) {
+      if (controller.signal.aborted) return;
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Ocurrió un error durante la demostración."
+      );
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setIsAnalyzing(false);
+      }
+    }
+  }
+
+  function cambiarPrivacidad() {
+    clearImage();
+    setConsentOk(false);
+  }
 
   return (
-    <div className="space-y-6">
+    <section className="space-y-6">
       {/* Encabezado */}
+      <div>
+        <h1 className="text-2xl font-bold text-gray-800">
+          Analizar hoja
+        </h1>
 
+        <p className="mt-1 text-gray-600">
+          Selecciona una fotografía de una hoja de tomate
+          para probar el análisis de demostración.
+        </p>
+      </div>
 
-
-
-      {/* Contenido principal */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        {/* Carga de imagen */}
-        <div className="lg:col-span-3 bg-white rounded-xl p-6 border border-gray-200">
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
-              <ImagePlus className="w-5 h-5 text-[#2E7D32]" />
-            </div>
-
-            <div>
-              <h2 className="text-lg font-semibold text-gray-800">
-                Fotografía de la hoja
-              </h2>
-              <p className="text-sm text-gray-500">
-                Selecciona una imagen para comenzar
-              </p>
-            </div>
-          </div>
-
+      {!consentOk ? (
+        <div className="rounded-xl border border-gray-200 bg-white p-6">
+          <ConsentPanel onDone={() => setConsentOk(true)} />
+        </div>
+      ) : (
+        <>
+          {/* Entradas de cámara y galería */}
           <input
-            ref={fileInputRef}
+            ref={cameraRef}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
+            capture="environment"
             className="hidden"
-            onChange={(event) =>
-              handleImage(event.target.files?.[0])
-            }
+            aria-label="Tomar fotografía"
+            onChange={(event) => {
+              handleImage(event.target.files?.[0]);
+              event.target.value = "";
+            }}
           />
 
-          {!preview ? (
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={(event) => {
-                event.preventDefault();
-                handleImage(event.dataTransfer.files?.[0]);
-              }}
-              className="w-full min-h-[300px] border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center text-center p-8 hover:border-[#2E7D32] hover:bg-green-50/50 transition-colors"
-            >
-              <div className="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center mb-4">
-                <Upload className="w-8 h-8 text-[#2E7D32]" />
+          <input
+            ref={galleryRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            aria-label="Cargar fotografía"
+            onChange={(event) => {
+              handleImage(event.target.files?.[0]);
+              event.target.value = "";
+            }}
+          />
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+            {/* Panel de fotografía */}
+            <div className="rounded-xl border border-gray-200 bg-white p-6 lg:col-span-3">
+              <div className="mb-5 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-100">
+                  <ImagePlus className="h-5 w-5 text-[#2E7D32]" />
+                </div>
+
+                <div>
+                  <h2 className="text-lg font-semibold text-gray-800">
+                    Fotografía de la hoja
+                  </h2>
+
+                  <p className="text-sm text-gray-500">
+                    Selecciona una imagen para comenzar.
+                  </p>
+                </div>
               </div>
 
-              <h3 className="font-semibold text-gray-800">
-                Arrastra tu imagen aquí
-              </h3>
+              {!preview ? (
+                <div
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    handleImage(event.dataTransfer.files?.[0]);
+                  }}
+                  className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 p-8 text-center transition-colors hover:border-[#2E7D32] hover:bg-green-50/50"
+                >
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-green-50">
+                    <Upload className="h-8 w-8 text-[#2E7D32]" />
+                  </div>
 
-              <p className="text-sm text-gray-500 mt-2">
-                o haz clic para buscarla en tu dispositivo
-              </p>
+                  <h3 className="font-semibold text-gray-800">
+                    Arrastra tu fotografía aquí
+                  </h3>
 
-              <span className="mt-4 px-4 py-2 bg-[#2E7D32] text-white rounded-lg text-sm font-medium">
-                Seleccionar fotografía
-              </span>
+                  <p className="mt-2 text-sm text-gray-500">
+                    O selecciona una opción:
+                  </p>
 
-              <p className="text-xs text-gray-400 mt-4">
-                Archivos de imagen · Máximo 10 MB
-              </p>
-            </button>
-          ) : (
-            <div className="space-y-4">
-              <div className="relative bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
-                <img
-                  src={preview}
-                  alt="Fotografía de la hoja de tomate seleccionada"
-                  className="w-full h-[320px] object-contain"
-                />
+                  <div className="mt-5 flex flex-wrap justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => galleryRef.current?.click()}
+                      className="rounded-lg bg-[#2E7D32] px-4 py-3 font-medium text-white hover:bg-[#256628]"
+                    >
+                      Seleccionar fotografía
+                    </button>
 
+                    <button
+                      type="button"
+                      onClick={() => cameraRef.current?.click()}
+                      className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-3 font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                      <Camera className="h-5 w-5" />
+                      Tomar foto
+                    </button>
+                  </div>
+
+                  <p className="mt-4 text-xs text-gray-500">
+                    JPG, PNG o WEBP · Máximo 8 MB
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="relative overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
+                    <img
+                      src={preview}
+                      alt="Vista previa de la hoja de tomate seleccionada"
+                      className="h-[320px] w-full object-contain"
+                      onError={() => {
+                        clearImage();
+                        setError(
+                          "No se pudo abrir la imagen seleccionada."
+                        );
+                      }}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={clearImage}
+                      aria-label="Eliminar imagen"
+                      className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:text-red-600"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-3 rounded-lg border border-gray-100 bg-gray-50 p-3">
+                    <FileImage className="h-5 w-5 shrink-0 text-[#2E7D32]" />
+
+                    <p className="min-w-0 flex-1 truncate text-sm text-gray-700">
+                      {selectedImage?.name}
+                    </p>
+
+                    <CircleCheck className="h-5 w-5 shrink-0 text-green-600" />
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={isAnalyzing}
+                    onClick={() => galleryRef.current?.click()}
+                    className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    Cambiar fotografía
+                  </button>
+                </div>
+              )}
+
+              {error && (
+                <p
+                  role="alert"
+                  className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+                >
+                  {error}
+                </p>
+              )}
+
+              <div className="mt-5 border-t border-gray-100 pt-5">
                 <button
                   type="button"
-                  onClick={clearImage}
-                  aria-label="Eliminar imagen"
-                  className="absolute top-3 right-3 w-9 h-9 bg-white border border-gray-200 rounded-lg flex items-center justify-center text-gray-600 hover:text-red-600"
+                  onClick={handleAnalyze}
+                  disabled={!selectedImage || isAnalyzing}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#2E7D32] px-4 py-3 font-semibold text-white transition-colors hover:bg-[#256628] disabled:cursor-not-allowed disabled:bg-gray-300"
                 >
-                  <X className="w-5 h-5" />
+                  {isAnalyzing ? (
+                    <>
+                      <LoaderCircle className="h-5 w-5 animate-spin" />
+                      Procesando demostración...
+                    </>
+                  ) : (
+                    <>
+                      <ScanSearch className="h-5 w-5" />
+                      Probar análisis (demo)
+                    </>
+                  )}
                 </button>
+
+                {selectedImage && (
+                  <button
+                    type="button"
+                    onClick={clearImage}
+                    className="mt-3 w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  >
+                    {isAnalyzing
+                      ? "Cancelar demostración"
+                      : "Eliminar fotografía"}
+                  </button>
+                )}
+
+                <p className="mt-3 text-center text-xs text-gray-500">
+                  La fotografía no será evaluada por un modelo
+                  de inteligencia artificial en esta demostración.
+                </p>
+              </div>
+            </div>
+
+            {/* Panel informativo de Hilary */}
+            <div className="space-y-6 lg:col-span-2">
+              <div className="rounded-xl border border-gray-200 bg-white p-6">
+                <h2 className="mb-4 text-lg font-semibold text-gray-800">
+                  Posibles funciones futuras
+                </h2>
+
+                <div className="space-y-5">
+                  <div className="flex items-start gap-3">
+                    <ScanSearch className="h-6 w-6 shrink-0 text-red-600" />
+                    <div>
+                      <h3 className="font-medium text-gray-800">
+                        Enfermedades foliares
+                      </h3>
+                      <p className="mt-1 text-sm text-gray-500">
+                        Identificación orientativa de patrones
+                        incluidos en un futuro modelo validado.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <FlaskConical className="h-6 w-6 shrink-0 text-orange-600" />
+                    <div>
+                      <h3 className="font-medium text-gray-800">
+                        Deficiencias nutricionales
+                      </h3>
+                      <p className="mt-1 text-sm text-gray-500">
+                        Esta capacidad dependerá de los datos y
+                        categorías disponibles para el modelo.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <Leaf className="h-6 w-6 shrink-0 text-[#2E7D32]" />
+                    <div>
+                      <h3 className="font-medium text-gray-800">
+                        Hojas saludables
+                      </h3>
+                      <p className="mt-1 text-sm text-gray-500">
+                        Clasificación futura cuando esta categoría
+                        esté disponible y validada.
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 border border-gray-100">
-                <FileImage className="w-5 h-5 text-[#2E7D32] shrink-0" />
+              <div className="rounded-xl border border-gray-200 bg-white p-6">
+                <h2 className="mb-4 text-lg font-semibold text-gray-800">
+                  Consejos para la fotografía
+                </h2>
 
+                <div className="space-y-3">
+                  {[
+                    "Asegúrate de que la hoja esté enfocada.",
+                    "Utiliza luz natural y evita sombras fuertes.",
+                    "Incluye la hoja completa en la imagen.",
+                    "Evita fondos que oculten los detalles.",
+                  ].map((tip) => (
+                    <div key={tip} className="flex items-start gap-2">
+                      <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#2E7D32]" />
+                      <p className="text-sm text-gray-600">
+                        {tip}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
+              <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
 
-                <CircleCheck className="w-5 h-5 text-green-600 shrink-0" />
+                <p className="text-xs text-gray-700">
+                  SolanumIA es un prototipo de demostración.
+                  Todavía no genera diagnósticos agrícolas reales.
+                  No tomes decisiones de tratamiento basadas en
+                  esta simulación.
+                </p>
               </div>
 
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="w-full border border-gray-200 text-gray-700 font-medium py-2.5 px-4 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+                onClick={cambiarPrivacidad}
+                className="text-sm font-semibold text-[#2E7D32] underline"
               >
-                <RotateCcw className="w-4 h-4" />
-                Cambiar fotografía
+                Cambiar opciones de privacidad
               </button>
             </div>
-          )}
-
-          {error && (
-            <p className="mt-3 text-sm text-gray-600" role="status">
-              {error}
-            </p>
-          )}
-
-          <div className="mt-5 pt-5 border-t border-gray-100">
-            <button
-              type="button"
-              onClick={handleAnalyze}
-              disabled={!selectedImage || isAnalyzing}
-              className="w-full bg-[#2E7D32] hover:bg-[#256628] disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
-            >
-              <ScanSearch className="w-5 h-5" />
-              Analizar imagen
-            </button>
-
-            <p className="text-xs text-gray-400 text-center mt-3">
-              El diagnóstico depende de las clases que reconoce el modelo.
-            </p>
           </div>
-        </div>
-
-        {/* Panel lateral */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Qué puede identificar */}
-          <div className="bg-white rounded-xl p-6 border border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-800 mb-1">
-              ¿Qué puede identificar?
-            </h2>
-
-            <p className="text-sm text-gray-500 mb-5">
-              El sistema analiza los patrones visuales de la hoja.
-            </p>
-
-            <div className="space-y-4">
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 bg-red-50 rounded-lg flex items-center justify-center shrink-0">
-                  <ScanSearch className="w-5 h-5 text-red-600" />
-                </div>
-
-                <div>
-                  <h3 className="font-medium text-gray-800 text-sm">
-                    Enfermedades foliares
-                  </h3>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Reconocimiento de patrones asociados con las
-                    enfermedades incluidas en el entrenamiento.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 bg-orange-50 rounded-lg flex items-center justify-center shrink-0">
-                  <FlaskConical className="w-5 h-5 text-orange-600" />
-                </div>
-
-                <div>
-                  <h3 className="font-medium text-gray-800 text-sm">
-                    Posibles deficiencias nutricionales
-                  </h3>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Identificación de síntomas visuales de las deficiencias
-                    que el modelo haya aprendido a clasificar.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center shrink-0">
-                  <Leaf className="w-5 h-5 text-[#2E7D32]" />
-                </div>
-
-                <div>
-                  <h3 className="font-medium text-gray-800 text-sm">
-                    Hojas saludables
-                  </h3>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Clasificación como saludable cuando corresponda
-                    a una categoría disponible en el modelo.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Recomendaciones para la foto */}
-          <div className="bg-white rounded-xl p-6 border border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">
-              Consejos para la fotografía
-            </h2>
-
-            <div className="space-y-3">
-              {[
-                "Asegúrate de que la hoja esté enfocada.",
-                "Utiliza luz natural y evita las sombras fuertes.",
-                "Incluye la hoja completa en la imagen.",
-                "Evita fondos que oculten los detalles.",
-              ].map((tip, index) => (
-                <div key={index} className="flex items-start gap-2">
-                  <CircleCheck className="w-4 h-4 text-[#2E7D32] mt-0.5 shrink-0" />
-                  <p className="text-sm text-gray-600">{tip}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Aviso */}
-          <div className="bg-amber-50 border border-amber-100 rounded-xl p-4 flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-            <p className="text-xs text-gray-600">
-              El resultado de una fotografía es una orientación automatizada,
-              no una confirmación definitiva. Los síntomas visuales pueden
-              tener distintas causas.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+        </>
+      )}
+    </section>
   );
 }
