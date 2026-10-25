@@ -11,6 +11,8 @@ class DatasetSource:
     reference: str
     url: str
     source_id: str
+    tomato_only: bool = False
+    label_is_leaf_folder: bool = False
 
 
 PLANT_VILLAGE = DatasetSource(
@@ -21,9 +23,11 @@ PLANT_VILLAGE = DatasetSource(
 )
 TOMATO_VILLAGE = DatasetSource(
     name="Tomato-Village",
-    reference="Kaggle: mamtag/tomato-village",
-    url="https://www.kaggle.com/datasets/mamtag/tomato-village",
-    source_id="tomato-village-mamtag-tomato-village",
+    reference="GitHub: mamta-joshi-gehlot/Tomato-Village",
+    url="https://github.com/mamta-joshi-gehlot/Tomato-Village",
+    source_id="tomato-village-mamta-joshi-gehlot-github",
+    tomato_only=True,
+    label_is_leaf_folder=True,
 )
 
 DATASET_SOURCES: tuple[DatasetSource, ...] = (PLANT_VILLAGE, TOMATO_VILLAGE)
@@ -44,7 +48,9 @@ def is_tomato_label(original_label: str) -> bool:
     This only decides whether an original label belongs to the tomato crop. It does
     not infer disease, health, or any canonical class.
     """
-    return bool({"tomato", "tomate"}.intersection(label_crop_components(original_label)))
+    return bool(
+        {"tomato", "tomate"}.intersection(label_crop_components(original_label))
+    )
 
 
 def require_existing_dataset_root(root: Path) -> Path:

@@ -1,0 +1,19 @@
+source_id,source_name,original_label,category,canonical_label_proposal,image_count,equivalence_status,mapping_note
+plantvillage-emmarex-plantdisease,PlantVillage,Tomato_Bacterial_spot,disease,tomato_bacterial_spot,2127,unique,Original label and source provenance retained; no classes merged.
+plantvillage-emmarex-plantdisease,PlantVillage,Tomato_Early_blight,disease,tomato_early_blight,1000,pending_scientific_approval,Original label and source provenance retained; no classes merged.
+plantvillage-emmarex-plantdisease,PlantVillage,Tomato_Late_blight,disease,tomato_late_blight,1909,pending_scientific_approval,Original label and source provenance retained; no classes merged.
+plantvillage-emmarex-plantdisease,PlantVillage,Tomato_Leaf_Mold,disease,tomato_leaf_mold,952,unique,Original label and source provenance retained; no classes merged.
+plantvillage-emmarex-plantdisease,PlantVillage,Tomato_Septoria_leaf_spot,disease,tomato_septoria_leaf_spot,1771,unique,Original label and source provenance retained; no classes merged.
+plantvillage-emmarex-plantdisease,PlantVillage,Tomato_Spider_mites_Two_spotted_spider_mite,pest,tomato_two_spotted_spider_mite,1676,unique,Original label and source provenance retained; no classes merged.
+plantvillage-emmarex-plantdisease,PlantVillage,Tomato__Target_Spot,disease,tomato_target_spot,1404,unique,Original label and source provenance retained; no classes merged.
+plantvillage-emmarex-plantdisease,PlantVillage,Tomato__Tomato_YellowLeaf__Curl_Virus,disease,tomato_yellow_leaf_curl_virus,3208,unique,Original label and source provenance retained; no classes merged.
+plantvillage-emmarex-plantdisease,PlantVillage,Tomato__Tomato_mosaic_virus,disease,tomato_mosaic_virus,373,unique,Original label and source provenance retained; no classes merged.
+plantvillage-emmarex-plantdisease,PlantVillage,Tomato_healthy,healthy_leaf,tomato_healthy,1591,pending_scientific_approval,Original label and source provenance retained; no classes merged.
+tomato-village-mamta-joshi-gehlot-github,Tomato-Village,Early_blight,disease,tomato_early_blight,496,pending_scientific_approval,Original label and source provenance retained; no classes merged.
+tomato-village-mamta-joshi-gehlot-github,Tomato-Village,Healthy,healthy_leaf,tomato_healthy,216,pending_scientific_approval,Original label and source provenance retained; no classes merged.
+tomato-village-mamta-joshi-gehlot-github,Tomato-Village,Late_blight,disease,tomato_late_blight,904,pending_scientific_approval,Original label and source provenance retained; no classes merged.
+tomato-village-mamta-joshi-gehlot-github,Tomato-Village,Leaf Miner,pest,tomato_leaf_miner,1024,unique,Original label and source provenance retained; no classes merged.
+tomato-village-mamta-joshi-gehlot-github,Tomato-Village,Magnesium Deficiency,nutritional_deficiency,tomato_magnesium_deficiency,936,unique,Original label and source provenance retained; no classes merged.
+tomato-village-mamta-joshi-gehlot-github,Tomato-Village,Nitrogen Deficiency,nutritional_deficiency,tomato_nitrogen_deficiency,360,unique,Original label and source provenance retained; no classes merged.
+tomato-village-mamta-joshi-gehlot-github,Tomato-Village,Pottassium Deficiency,nutritional_deficiency,tomato_potassium_deficiency,72,unique,Original label and source provenance retained; no classes merged.
+tomato-village-mamta-joshi-gehlot-github,Tomato-Village,Spotted Wilt Virus,disease,tomato_spotted_wilt_virus,517,unique,Original label and source provenance retained; no classes merged.
