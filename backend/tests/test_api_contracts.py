@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 
 
-def test_planned_operations_are_documented_but_not_registered() -> None:
+def test_planned_operations_and_unavailable_analysis_are_documented() -> None:
     app = create_app()
     client = TestClient(app)
 
@@ -16,10 +16,10 @@ def test_planned_operations_are_documented_but_not_registered() -> None:
     analysis_operation = schema["paths"]["/api/v1/diagnoses"]["post"]
 
     assert schema["x-solanumia-contract-status"] == {
-        "active_paths": ["/api/v1/health"],
+        "active_paths": ["/api/v1/health", "/api/v1/diagnoses"],
         "planned_operations_are_not_registered": True,
     }
-    assert analysis_operation["x-solanumia-implementation-status"] == "planned"
+    assert analysis_operation["x-solanumia-implementation-status"] == "unavailable"
     assert "multipart/form-data" in analysis_operation["requestBody"]["content"]
     assert analysis_operation["requestBody"]["content"]["multipart/form-data"]["schema"][
         "required"
@@ -29,7 +29,6 @@ def test_planned_operations_are_documented_but_not_registered() -> None:
     assert "ValidationErrorResponse" in schema["components"]["schemas"]
     assert "ValidationErrorBody" in schema["components"]["schemas"]
     planned_operations = {
-        "/api/v1/diagnoses": "post",
         "/api/v1/catalog": "get",
         "/api/v1/auth/register": "post",
         "/api/v1/auth/login": "post",
@@ -40,7 +39,16 @@ def test_planned_operations_are_documented_but_not_registered() -> None:
         schema["paths"][path][method]["x-solanumia-implementation-status"] == "planned"
         for path, method in planned_operations.items()
     )
-    assert client.post("/api/v1/diagnoses").status_code == 404
+    response = client.post("/api/v1/diagnoses", files={"image": ("leaf.jpg", b"image")})
+    assert response.status_code == 503
+    assert response.json() == {
+        "error": {
+            "code": "analysis_unavailable",
+            "message": "El análisis de imágenes no está disponible en este momento.",
+            "details": {},
+        }
+    }
+    assert client.post("/api/v1/diagnoses").status_code == 503
 
 
 def test_validation_error_handler_uses_the_documented_envelope() -> None:

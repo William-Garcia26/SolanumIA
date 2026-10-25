@@ -5,9 +5,10 @@ the disease taxonomy, confidence thresholds, or performance metrics. Those
 decisions belong to the inspected datasets and evaluated model artifact.
 """
 
+from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 
 class PhotoMetadata(BaseModel):
@@ -51,6 +52,35 @@ class ModelIdentity(BaseModel):
 
     model_id: str = Field(description="Stable identifier of the evaluated model artifact.")
     model_version: str = Field(description="Version of the evaluated model artifact.")
+
+
+class DetectorOutcome(StrEnum):
+    TOMATO_LEAF = "TOMATO_LEAF"
+    NOT_TOMATO_LEAF = "NOT_TOMATO_LEAF"
+    INCONCLUSIVE = "INCONCLUSIVE"
+
+
+DETECTOR_MESSAGES: dict[DetectorOutcome, str] = {
+    DetectorOutcome.TOMATO_LEAF: "Se identificó una hoja de tomate para análisis posterior.",
+    DetectorOutcome.NOT_TOMATO_LEAF: (
+        "La imagen no parece mostrar una hoja de tomate. Elige otra fotografía."
+    ),
+    DetectorOutcome.INCONCLUSIVE: (
+        "No se pudo reconocer la hoja. Toma otra fotografía clara y cercana."
+    ),
+}
+
+
+class DetectorResult(BaseModel):
+    """Result from a future validated detector, with artifact provenance."""
+
+    outcome: DetectorOutcome
+    model: ModelIdentity
+
+    @computed_field
+    @property
+    def message(self) -> str:
+        return DETECTOR_MESSAGES[self.outcome]
 
 
 class CatalogReference(BaseModel):

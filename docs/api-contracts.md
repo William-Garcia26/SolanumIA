@@ -3,10 +3,10 @@
 ## Alcance y estado
 
 La especificación vigente se publica en `GET /openapi.json` y su interfaz está
-en `GET /docs`. Solo `GET /api/v1/health` está operativo en esta fase.
+en `GET /docs`. `GET /api/v1/health` está operativo; `POST /api/v1/diagnoses`
+está registrado únicamente para responder 503 sin procesar imágenes.
 
-Este es el contrato objetivo de B2A, pendiente de implementación y de alinear
-la especificación OpenAPI. Por ello no cambia handlers ni respuestas actuales.
+Este es el contrato objetivo de B2A, pendiente de implementación completa.
 Las operaciones de negocio aún marcadas `planned` no tienen handler: invocarlas
 ahora devuelve `404`, y no deben presentarse como capacidades funcionales.
 
@@ -14,11 +14,10 @@ ahora devuelve `404`, y no deben presentarse como capacidades funcionales.
 
 | Ruta | Entrada prevista | Respuesta prevista | Codigos futuros documentados |
 | --- | --- | --- | --- |
-| `POST /api/v1/diagnoses` | `multipart/form-data`; archivo binario `image` requerido, mas `client_request_id` opcional | `AnalysisResponse` | 200, 400, 415, 422, 503 |
+| `POST /api/v1/diagnoses` | Futuro: `multipart/form-data`; `image` requerido y `client_request_id` opcional | Futuro: `AnalysisResponse` | Actualmente 503; futuros: 200, 400, 415, 422, 503 |
 | `GET /api/v1/catalog` | Sin cuerpo | `CatalogResponse` | 200, 503 |
 
-Los codigos de la tabla describen el comportamiento esperado una vez que se
-implemente cada operacion, no el comportamiento presente de rutas ausentes.
+Los códigos futuros describen el comportamiento esperado al implementar cada operación.
 
 El alcance B2A es público: no contempla registro, inicio de sesión, historial,
 roles ni permisos. Las entradas heredadas de OpenAPI para esas capacidades se
@@ -34,6 +33,13 @@ de alcance y no deben anunciarse como operaciones disponibles; la futura
 alineación de OpenAPI los retirará, no los implementará.
 
 ## Diagnostico y catalogo
+
+El contrato interno `DetectorResult` identifica el artefacto detector y distingue
+`TOMATO_LEAF`, `NOT_TOMATO_LEAF` e `INCONCLUSIVE`, con mensajes en español.
+Un detector validado es condición previa para enviar `TOMATO_LEAF` al clasificador;
+los otros resultados deben pedir otra fotografía. La conexión futura deberá conservar
+la identidad de ambos modelos y la fotografía en la trazabilidad. Actualmente no hay
+detector ni clasificador conectados y la ruta siempre devuelve `analysis_unavailable`.
 
 `AnalysisResponse` conserva la fotografia observada (`PhotoMetadata`), la
 identidad/version del artefacto (`ModelIdentity` cuando aplique), advertencias

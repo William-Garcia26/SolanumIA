@@ -26,6 +26,7 @@ from app.schemas.diagnosis import (
     AnalysisResponse,
     CatalogReference,
     ConfidenceObservation,
+    DetectorResult,
     InconclusiveResult,
     ModelIdentity,
     PhotoMetadata,
@@ -149,7 +150,10 @@ def _planned_paths(api_prefix: str) -> dict[str, Any]:
                             validation_error,
                         ),
                         "503": _response(
-                            "ErrorResponse", "Servicio de analisis no disponible.", generic_error
+                            "ErrorResponse", "Servicio de analisis no disponible.",
+                            {"error": {"code": "analysis_unavailable", "message": (
+                                "El análisis de imágenes no está disponible en este momento."
+                            ), "details": {}}},
                         ),
                     },
                 }
@@ -293,6 +297,7 @@ def _planned_paths(api_prefix: str) -> dict[str, Any]:
 CONTRACT_MODELS: tuple[type[BaseModel], ...] = (
     AnalysisRequest,
     AnalysisResponse,
+    DetectorResult,
     PhotoMetadata,
     ModelIdentity,
     CatalogReference,
@@ -345,7 +350,14 @@ def install_openapi_contracts(app: FastAPI, api_prefix: str) -> None:
             routes=app.routes,
         )
         _add_models(schema, CONTRACT_MODELS)
-        schema["paths"].update(_planned_paths(api_prefix))
+        planned = _planned_paths(api_prefix)
+        analysis = planned[f"{api_prefix}/diagnoses"]["post"]
+        analysis["x-solanumia-implementation-status"] = "unavailable"
+        analysis["description"] = (
+            "La ruta está activa únicamente para responder 503; no analiza imágenes. "
+            "El contrato multipart y las respuestas 200, 400, 415 y 422 son futuros."
+        )
+        schema["paths"].update(planned)
         schema["tags"] = [
             {"name": "health", "description": "Operaciones activas de disponibilidad."},
             {"name": "analysis", "description": "Contrato futuro de analisis de imagenes."},
@@ -354,7 +366,7 @@ def install_openapi_contracts(app: FastAPI, api_prefix: str) -> None:
             {"name": "administration", "description": "Contrato futuro de permisos."},
         ]
         schema["x-solanumia-contract-status"] = {
-            "active_paths": [f"{api_prefix}/health"],
+            "active_paths": [f"{api_prefix}/health", f"{api_prefix}/diagnoses"],
             "planned_operations_are_not_registered": True,
         }
         app.openapi_schema = schema
