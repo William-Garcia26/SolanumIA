@@ -1,6 +1,7 @@
 import gc
 
 import pytest
+
 from solanumia_ml.architectures import (
     IMAGE_SIZE,
     SUPPORTED_ARCHITECTURES,
