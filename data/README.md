@@ -22,3 +22,10 @@ Para repetir la inspección local sin modificar las imágenes, ejecute desde la 
 ```
 
 El listado completo de candidatos de casi duplicado se mantiene localmente en `data/manifests/*_near_duplicate_candidates.full.csv` y se ignora para no versionar un archivo pesado. Los resúmenes y la muestra revisable sí quedan en `reports/`.
+
+## Condiciones de licencia pendientes
+
+- PlantVillage, distribución Kaggle `emmarex/plantdisease`: Kaggle indica `Unknown`; están pendientes de acreditar las condiciones para el uso previsto.
+- Tomato-Village, variante multiclase del repositorio citado: todavía no se ha acreditado una licencia explícita para el uso previsto.
+
+La identificación de estas fuentes no autoriza su uso para entrenamiento.
