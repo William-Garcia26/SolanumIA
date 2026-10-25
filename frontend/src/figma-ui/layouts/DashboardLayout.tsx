@@ -61,8 +61,8 @@ export default function DashboardLayout() {
             <div className="flex items-center gap-2">
               <Leaf className="w-8 h-8 text-[#2E7D32]" />
               <div>
-                <h1 className="text-xl font-bold text-gray-800">Solenum AI</h1>
-                <p className="text-xs text-gray-500">Desiciones Inteligentes</p>
+                <h1 className="text-xl font-bold text-gray-800">SolenumAI</h1>
+                <p className="text-xs text-gray-500">Decisiones Inteligentes</p>
               </div>
             </div>
             <button
