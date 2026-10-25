@@ -1,0 +1,37 @@
+# Primera autorización de entrenamiento técnico con imágenes reales
+
+**Estado: propuesta, NO AUTORIZADO.** No se han seleccionado imágenes ni aprobado reservas, excepciones o entrenamiento. Se recomienda estudiar la alternativa B como vía más proporcional, condicionada a las decisiones y controles siguientes. Su viabilidad con datos legítimamente disponibles aún no está demostrada.
+
+## Comparación
+
+| | A. Reserva interna protegida | B. Experimento técnico desechable |
+| --- | --- | --- |
+| Propósito | Desarrollo con una reserva interna para una evaluación posterior. | Comprobar únicamente que la carga, el modelo y el entrenamiento funcionan; registrar todo dato usado como desarrollo. |
+| Evidencia y cobertura | La simulación 70/15/15 cubrió las 18 claves originales, pero no demuestra cobertura después de decisiones y cuarentenas ni independencia. | Las 18 claves existen en el inventario, pero no se ha demostrado que haya grupos autorizables para cada una tras excluir reservas, cuarentenas y pendientes. Si falta una, no completar con grupos excluidos. |
+| Riesgo y viabilidad | La protección requiere resolver o poner en cuarentena los cruces relevantes. La simulación tiene 6.530 candidatos prueba/no-prueba; no son duplicados confirmados. Sin decisiones y soporte posteriores no es viable autorizarla hoy. | Evita tratar una reserva interna como prueba de rendimiento de este experimento, pero debe proteger cualquier reserva existente o futura identificada, y gestionar las relaciones pendientes con ella. Es la opción más proporcionada para comprobar funcionamiento, no una autorización vigente. |
+
+La auditoría registra 24.631 candidatos aHash y 14 grupos exactos; la similitud no confirma relación. El [piloto pHash](../reports/b3c_phash_pilot.md) informa 25 decisiones validadas, 23 pendientes y dos negativas, sin positivas; no permite establecer un umbral. La [auditoría B3C](../reports/b3c_authorization_audit.md) refleja un estado anterior sin exportación validada: debe reconciliarse con ese piloto y sus insumos antes de decidir. Ninguna simulación asigna estados aprobados. Sin identificadores fiables de planta, sesión o parcela, persiste dependencia no detectada.
+
+## Decisiones humanas y evidencia mínima
+
+1. El responsable de datos debe identificar y aprobar, por grupo completo, reservas expresamente protegidas, cuarentenas, exclusiones y desarrollo candidato; los grupos sin decisión o evidencia suficiente permanecen `PENDIENTE_DECISION`. No se utilizan grupos pendientes. Aprobar cómo se aislarán los futuros datos de prueba antes de seleccionar; una prueba futura independiente requiere procedencia y protocolo independientes.
+2. Validar y reconciliar las decisiones B3C-2 existentes con sus candidatos y evidencia de revisor y fecha; agrupar transitivamente los SHA-256 iguales ya registrados y sólo relaciones positivas validadas. Revisar conflictos de etiquetas. Los candidatos pendientes que conecten desarrollo con reserva mantienen ambos grupos pendientes salvo cuarentena documentada de un extremo; no inferir identidad por similitud. Acreditar la versión y completitud de las colas disponibles, incluidas las pHash pertinentes, y sus límites.
+3. Aprobar las 18 claves `(source_id, original_label)` sin fusionar equivalencias; verificar mediante agregados, tras exclusiones y decisiones, que las 18 tienen grupos legítimamente elegibles y caben completos en el límite. La cobertura previa no basta. Aprobar soporte y riesgos; no usar grupos excluidos para cubrir faltantes.
+4. Autorizar por escrito una sola ejecución técnica, con responsable competente, fecha, alcance, configuración, destino de artefactos separado, controles y caducidad ante cambios de insumos o decisiones. Registrar toda fotografía finalmente utilizada como desarrollo y prohibir declararla posteriormente prueba independiente; conservar también los grupos y relaciones conocidas para evitar reutilizaciones que comprometan esa prueba. Esta decisión no autoriza entrenamiento oficial ni evaluación final.
+5. Resolver expresamente la compatibilidad de esta modalidad con las políticas vigentes antes de implementarla. La [política de reservas](preliminary-data-reservation-policy.md) y el [plan preliminar](preliminary-training-execution-plan.md) exigen las seis puertas B3C y autorización separada; una aprobación limitada no las cambia ni las declara satisfechas. El selector actual exige decisiones resueltas para toda la cola suministrada y aprobación de cada grupo, incluso si se pretende cuarentena. No omitir candidatos para eludir ese control. Si no se satisfacen esos requisitos, la ejecución sigue bloqueada; cualquier adaptación posterior requiere revisión explícita y debe conservar los invariantes de exclusión, grupos y protección de prueba.
+
+## Puertas B3C y límites
+
+Las seis puertas de [B3C-5](b3c-final-authorization-criteria.md) conservan sus criterios y estados: 1 alcance y trazabilidad, parcial; 2 grupos confirmados, parcial; 3 protección de prueba frente a candidatos, no cumplida; 4 etiquetas, no cumplida; 5 integridad estadística, parcial; 6 riesgo residual y comunicación, no cumplida. La evidencia y el acta de cada puerta son independientes de la autorización de entrenamiento. B3C-5 exige satisfacerlas todas para escribir una partición final; su autorización tampoco habilita entrenamiento. La modalidad B no crea ni sustituye esa partición ni convierte estas puertas en satisfechas.
+
+Para una prueba técnica pueden aceptarse, mediante acta, similitudes residuales documentadas fuera de límites protegidos, etiquetas originales sin equivalencia científica y dependencia desconocida entre observaciones, siempre que no se usen para afirmar independencia ni rendimiento. Son bloqueantes: reservas o grupos pendientes usados en desarrollo; relaciones relevantes con reservas sin resolver o cuarentena adecuada; procedencia o decisiones no verificables; falta de cobertura elegible de las 18 claves; incumplimiento de los controles vigentes o ausencia de autorización explícita. La revisión humana no demuestra independencia completa.
+
+## Alcance y auditoría
+
+La configuración propuesta existente usa MobileNetV2 en CPU, pesos aleatorios, hasta 720 imágenes, tres épocas, lote 16 y semilla 20261024; sin descarga de pesos. Sólo se admitirían resultados de funcionamiento técnico, sin precisión diagnóstica, generalización ni métricas presentadas como evaluación independiente. Una evaluación científica exige un protocolo propio, datos de prueba independientes y control de fuga; la reserva interna no demuestra desempeño en campo.
+
+Conservar para auditoría el acta y sus versiones, revisión Git, hashes existentes de manifiestos y catálogo, configuración y semilla, procedencia y estados por grupo, decisiones y evidencias humanas, colas y su declaración de completitud, exclusiones y cuarentenas, soporte por fuente/etiqueta, riesgos aceptados, registro exacto de datos usados, versiones de software y resultados técnicos y artefactos. No generar ahora listas ejecutables ni particiones.
+
+## Siguiente paso
+
+El responsable debe revisar y documentar las decisiones anteriores y la aplicación de las seis puertas. Después, si se obtiene la autorización pertinente, revisar e implementar por separado el flujo de ejecución y sus controles, reutilizando la preparación verificada y el selector protegido cuando sus precondiciones se cumplan. Ambos devuelven planes no ejecutables; `run_preliminary_training` sigue bloqueado. Ninguna implementación ni ejecución se autoriza con este documento.
