@@ -1,62 +1,73 @@
-//Recomendaciones de cuidado
+
+import { useState } from "react";
 import {
-  Leaf,
-  FlaskConical,
-  CheckCircle,
   AlertTriangle,
+  Camera,
+  CheckCircle,
   ChevronRight,
+  Droplets,
+  Leaf,
   ShieldCheck,
 } from "lucide-react";
-import { useState } from "react";
 
 const recommendations = [
   {
     id: 1,
-    title: "Revisar posibles signos de tizón temprano",
-    category: "Posible enfermedad",
-    severity: "Alta prioridad",
-    color: "orange",
-    icon: AlertTriangle,
-    result: "Manchas oscuras o circulares en las hojas",
+    title: "Tomar fotografías de buena calidad",
+    category: "Fotografía",
+    description:
+      "Una imagen clara permite observar mejor las características visibles de una hoja.",
+    icon: Camera,
     actions: [
-      "Inspeccionar las hojas cercanas para identificar otros síntomas.",
-      "Retirar las hojas afectadas si se confirma que están enfermas, evitando propagar la infección.",
-      "Consultar a un especialista agrícola para confirmar el diagnóstico.",
+      "Utiliza iluminación natural y evita sombras fuertes.",
+      "Procura que la hoja esté completamente enfocada.",
+      "Incluye la hoja completa en la fotografía.",
+      "Evita fondos que dificulten distinguir sus detalles.",
     ],
   },
   {
     id: 2,
-    title: "Verificar posible deficiencia de nitrógeno",
-    category: "Deficiencia nutricional",
-    severity: "Prioridad media",
-    color: "yellow",
-    icon: FlaskConical,
-    result: "Amarillamiento de las hojas, especialmente las más antiguas",
+    title: "Observar cambios en las hojas",
+    category: "Monitoreo",
+    description:
+      "La observación frecuente puede ayudar a identificar cambios que requieren atención.",
+    icon: Leaf,
     actions: [
-      "Observar si el amarillamiento aparece en otras hojas de la planta.",
-      "Revisar las condiciones del suelo y el manejo de la fertilización.",
-      "Realizar un análisis de suelo antes de aplicar fertilizantes.",
+      "Revisa periódicamente el aspecto de las hojas.",
+      "Observa si aparecen manchas, deformaciones o cambios de color.",
+      "Compara distintas hojas de la misma planta.",
+      "Consulta con un especialista agrícola si identificas síntomas preocupantes.",
     ],
   },
   {
     id: 3,
-    title: "Mantener seguimiento del estado de las hojas",
+    title: "Mantener buenas prácticas de cultivo",
     category: "Prevención",
-    severity: "Preventiva",
-    color: "green",
-    icon: ShieldCheck,
-    result: "No se observan señales claras de alteración en la imagen",
+    description:
+      "El cuidado del cultivo depende de sus condiciones de suelo, agua y ambiente.",
+    icon: Droplets,
     actions: [
-      "Continuar revisando periódicamente las hojas.",
-      "Evitar el exceso de riego y procurar un buen drenaje.",
-      "Tomar nuevas fotografías si aparecen manchas o cambios de color.",
+      "Revisa las condiciones de riego y drenaje.",
+      "Evita aplicar fertilizantes sin conocer las necesidades del cultivo.",
+      "Mantén limpias las herramientas utilizadas en las plantas.",
+      "Solicita orientación técnica antes de aplicar tratamientos.",
     ],
   },
 ];
 
+const categories = [
+  "Todas",
+  "Fotografía",
+  "Monitoreo",
+  "Prevención",
+];
+
 export default function Recommendations() {
-  const [selectedCategory, setSelectedCategory] = useState("Todas");
-  const [expandedId, setExpandedId] = useState<number | null>(1);
+  const [selectedCategory, setSelectedCategory] =
+    useState("Todas");
+
+  const [expandedId, setExpandedId] =
+    useState<number | null>(1);
 
   const filteredRecommendations =
     selectedCategory === "Todas"
@@ -65,78 +76,100 @@ export default function Recommendations() {
           (item) => item.category === selectedCategory
         );
 
-  const categoryStyles: Record<string, string> = {
-    orange: "bg-orange-100 text-orange-700",
-    yellow: "bg-yellow-100 text-yellow-700",
-    green: "bg-green-100 text-green-700",
-  };
-
   return (
-    <div className="space-y-6">
+    <section className="space-y-6">
       {/* Encabezado */}
       <div>
         <h1 className="text-2xl font-bold text-gray-800">
           Recomendaciones
         </h1>
-        <p className="text-gray-600 mt-1">
-          Consulta acciones sugeridas para el cuidado de tus plantas de tomate.
+
+        <p className="mt-1 text-gray-600">
+          Consulta orientaciones generales para observar
+          y cuidar tus plantas de tomate.
         </p>
       </div>
 
-      {/* Resumen */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl p-6 border border-gray-200">
-          <div className="w-12 h-12 rounded-lg bg-orange-100 flex items-center justify-center mb-4">
-            <AlertTriangle className="w-6 h-6 text-orange-600" />
-          </div>
-          <p className="text-sm text-gray-600 mb-1">
-            Atención prioritaria
-          </p>
-          <p className="text-3xl font-bold text-gray-800">1</p>
-        </div>
+      {/* Aviso importante */}
+      <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-5">
+        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
 
-        <div className="bg-white rounded-xl p-6 border border-gray-200">
-          <div className="w-12 h-12 rounded-lg bg-yellow-100 flex items-center justify-center mb-4">
-            <FlaskConical className="w-6 h-6 text-yellow-700" />
-          </div>
-          <p className="text-sm text-gray-600 mb-1">
-            Recomendaciones nutricionales
-          </p>
-          <p className="text-3xl font-bold text-gray-800">1</p>
-        </div>
+        <div>
+          <h2 className="font-semibold text-amber-900">
+            Información general
+          </h2>
 
-        <div className="bg-white rounded-xl p-6 border border-gray-200">
-          <div className="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center mb-4">
-            <CheckCircle className="w-6 h-6 text-green-700" />
-          </div>
-          <p className="text-sm text-gray-600 mb-1">
-            Acciones preventivas
+          <p className="mt-1 text-sm text-amber-800">
+            Estas recomendaciones no provienen del análisis
+            de una fotografía. SolanumIA todavía no realiza
+            diagnósticos agrícolas mediante inteligencia
+            artificial.
           </p>
-          <p className="text-3xl font-bold text-gray-800">1</p>
         </div>
       </div>
 
-      {/* Filtro */}
-      <div className="bg-white rounded-xl p-6 border border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">
+      {/* Tarjetas de resumen */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="rounded-xl border border-gray-200 bg-white p-6">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-green-100">
+            <Camera className="h-6 w-6 text-green-700" />
+          </div>
+
+          <p className="text-sm text-gray-600">
+            Fotografía
+          </p>
+
+          <p className="mt-1 font-semibold text-gray-800">
+            Captura de imágenes
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-gray-200 bg-white p-6">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100">
+            <Leaf className="h-6 w-6 text-blue-700" />
+          </div>
+
+          <p className="text-sm text-gray-600">
+            Monitoreo
+          </p>
+
+          <p className="mt-1 font-semibold text-gray-800">
+            Observación de hojas
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-gray-200 bg-white p-6">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-amber-100">
+            <ShieldCheck className="h-6 w-6 text-amber-700" />
+          </div>
+
+          <p className="text-sm text-gray-600">
+            Prevención
+          </p>
+
+          <p className="mt-1 font-semibold text-gray-800">
+            Buenas prácticas
+          </p>
+        </div>
+      </div>
+
+      {/* Filtros */}
+      <div className="rounded-xl border border-gray-200 bg-white p-6">
+        <h2 className="mb-4 text-lg font-semibold text-gray-800">
           Filtrar recomendaciones
-        </h3>
+        </h2>
 
         <div className="flex flex-wrap gap-3">
-          {[
-            "Todas",
-            "Posible enfermedad",
-            "Deficiencia nutricional",
-            "Prevención",
-          ].map((category) => (
+          {categories.map((category) => (
             <button
               key={category}
               type="button"
+              aria-pressed={selectedCategory === category}
               onClick={() => setSelectedCategory(category)}
-              className={`px-4 py-2 rounded-lg border text-sm transition-colors ${
+              className={`rounded-lg border px-4 py-2 text-sm transition-colors ${
                 selectedCategory === category
-                  ? "bg-[#2E7D32] text-white border-[#2E7D32]"
-                  : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                  ? "border-[#2E7D32] bg-[#2E7D32] text-white"
+                  : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
               }`}
             >
               {category}
@@ -145,7 +178,7 @@ export default function Recommendations() {
         </div>
       </div>
 
-      {/* Lista de recomendaciones */}
+      {/* Listado */}
       <div className="space-y-4">
         {filteredRecommendations.map((item) => {
           const Icon = item.icon;
@@ -154,49 +187,41 @@ export default function Recommendations() {
           return (
             <div
               key={item.id}
-              className="bg-white rounded-xl border border-gray-200 overflow-hidden"
+              className="overflow-hidden rounded-xl border border-gray-200 bg-white"
             >
               <div className="p-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-lg bg-[#2E7D32]/10 flex items-center justify-center flex-shrink-0">
-                    <Icon className="w-6 h-6 text-[#2E7D32]" />
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-green-100">
+                    <Icon className="h-6 w-6 text-[#2E7D32]" />
                   </div>
 
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 mb-2">
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          categoryStyles[item.color]
-                        }`}
-                      >
-                        {item.severity}
-                      </span>
+                  <div className="min-w-0 flex-1">
+                    <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-800">
+                      {item.category}
+                    </span>
 
-                      <span className="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
-                        {item.category}
-                      </span>
-                    </div>
-
-                    <h3 className="text-lg font-semibold text-gray-800">
+                    <h3 className="mt-3 text-lg font-semibold text-gray-800">
                       {item.title}
                     </h3>
 
-                    <p className="text-sm text-gray-600 mt-2">
-                      {item.result}
+                    <p className="mt-2 text-sm text-gray-600">
+                      {item.description}
                     </p>
 
                     <button
                       type="button"
+                      aria-expanded={isExpanded}
                       onClick={() =>
                         setExpandedId(isExpanded ? null : item.id)
                       }
-                      className="flex items-center gap-2 mt-4 text-[#2E7D32] font-medium text-sm hover:underline"
+                      className="mt-4 flex items-center gap-2 text-sm font-medium text-[#2E7D32] hover:underline"
                     >
                       {isExpanded
                         ? "Ocultar recomendaciones"
                         : "Ver recomendaciones"}
+
                       <ChevronRight
-                        className={`w-4 h-4 transition-transform ${
+                        className={`h-4 w-4 transition-transform ${
                           isExpanded ? "rotate-90" : ""
                         }`}
                       />
@@ -205,19 +230,22 @@ export default function Recommendations() {
                 </div>
 
                 {isExpanded && (
-                  <div className="mt-5 bg-gray-50 rounded-lg p-5">
-                    <h4 className="font-semibold text-gray-800 mb-3">
+                  <div className="mt-5 rounded-lg bg-gray-50 p-5">
+                    <h4 className="mb-3 font-semibold text-gray-800">
                       Acciones sugeridas
                     </h4>
 
                     <div className="space-y-3">
-                      {item.actions.map((action, index) => (
+                      {item.actions.map((action) => (
                         <div
-                          key={index}
+                          key={action}
                           className="flex items-start gap-3"
                         >
-                          <CheckCircle className="w-5 h-5 text-[#2E7D32] mt-0.5 flex-shrink-0" />
-                          <p className="text-sm text-gray-700">{action}</p>
+                          <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#2E7D32]" />
+
+                          <p className="text-sm text-gray-700">
+                            {action}
+                          </p>
                         </div>
                       ))}
                     </div>
@@ -229,20 +257,17 @@ export default function Recommendations() {
         })}
       </div>
 
-      {/* Nota informativa */}
-      <div className="bg-blue-50 rounded-xl p-5 border border-blue-200 flex items-start gap-3">
-        <Leaf className="w-5 h-5 text-blue-700 mt-0.5 flex-shrink-0" />
-        <div>
-          <h3 className="font-semibold text-blue-900">
-            Importante
-          </h3>
-          <p className="text-sm text-blue-800 mt-1">
-            Las recomendaciones son orientativas. Los síntomas visuales pueden
-            tener distintas causas; confirma el diagnóstico antes de aplicar
-            tratamientos o fertilizantes.
-          </p>
-        </div>
+      {/* Nota final */}
+      <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-5">
+        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
+
+        <p className="text-sm text-blue-800">
+          Estas orientaciones son educativas y no sustituyen
+          la evaluación de un técnico o ingeniero agrónomo.
+          No apliques tratamientos únicamente con base
+          en esta información.
+        </p>
       </div>
-    </div>
+    </section>
   );
 }

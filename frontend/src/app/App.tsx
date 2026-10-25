@@ -8,6 +8,7 @@ import { PendingPage } from "../pages/PendingPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import ResultsPage from "../pages/ResultPage";
 import FigmaResults from "../figma-ui/screens/RiskDetection";
+import Recommendations from "../figma-ui/screens/AIPrediction";
 // Componentes visuales de Hilary (Figma Make)
 import DashboardLayout from "../figma-ui/layouts/DashboardLayout";
 import MainDashboard from "../figma-ui/screens/MainDashboard";
@@ -63,7 +64,7 @@ export function App() {
 
         <Route
           path="ai-predictions"
-          element={<PendingPage title="Recomendaciones" />}
+          element={<Recommendations />}
         />
 
         <Route
