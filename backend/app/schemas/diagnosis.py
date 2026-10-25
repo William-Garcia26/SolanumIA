@@ -8,7 +8,7 @@ decisions belong to the inspected datasets and evaluated model artifact.
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field
+from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
 
 class PhotoMetadata(BaseModel):
@@ -71,15 +71,38 @@ DETECTOR_MESSAGES: dict[DetectorOutcome, str] = {
 }
 
 
+class DetectorAvailability(StrEnum):
+    AVAILABLE = "available"
+    UNAVAILABLE = "unavailable"
+
+
 class DetectorResult(BaseModel):
-    """Result from a future validated detector, with artifact provenance."""
+    """Detector outcome and processing provenance; unavailable never implies species."""
 
     outcome: DetectorOutcome
-    model: ModelIdentity
+    model: ModelIdentity | None
+    availability: DetectorAvailability = DetectorAvailability.AVAILABLE
+    reason: str | None = None
+    processing: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def validate_availability(self) -> "DetectorResult":
+        if self.availability == DetectorAvailability.UNAVAILABLE:
+            if (
+                self.outcome != DetectorOutcome.INCONCLUSIVE
+                or self.model is not None
+                or not self.reason
+            ):
+                raise ValueError("Unavailable detector requires an inconclusive result and reason")
+        elif self.model is None:
+            raise ValueError("Available detector results require an artifact identity")
+        return self
 
     @computed_field
     @property
     def message(self) -> str:
+        if self.availability == DetectorAvailability.UNAVAILABLE:
+            return "El detector de hojas de tomate no est? disponible."
         return DETECTOR_MESSAGES[self.outcome]
 
 
