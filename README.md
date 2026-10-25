@@ -24,7 +24,7 @@ infrastructure/ Dockerfiles y Compose declarativo
 ## Inicio local (cuando se autorice instalar dependencias)
 
 1. Copie `.env.example` a `.env` y complete solo valores locales necesarios.
-2. Cree un entorno Python 3.11 e instale `backend/requirements-dev.txt`.
+2. Cree un entorno Python 3.11 y, desde `backend/`, instale `requirements-dev.txt` como se indica en la guía de instalación.
 3. En `frontend/`, instale dependencias con npm y ejecute los comandos definidos en `package.json`.
 4. Consulte [docs/installation.md](docs/installation.md) y [docs/architecture.md](docs/architecture.md).
 

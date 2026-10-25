@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 
 
-def test_planned_operations_are_documented_but_not_registered() -> None:
+def test_planned_operations_and_unavailable_analysis_are_documented() -> None:
     app = create_app()
     client = TestClient(app)
 
@@ -16,20 +16,22 @@ def test_planned_operations_are_documented_but_not_registered() -> None:
     analysis_operation = schema["paths"]["/api/v1/diagnoses"]["post"]
 
     assert schema["x-solanumia-contract-status"] == {
-        "active_paths": ["/api/v1/health"],
+        "active_paths": ["/api/v1/health", "/api/v1/diagnoses"],
         "planned_operations_are_not_registered": True,
     }
-    assert analysis_operation["x-solanumia-implementation-status"] == "planned"
+    assert analysis_operation["x-solanumia-implementation-status"] == "validation_only"
+    assert "200" not in analysis_operation["responses"]
+    assert {"400", "413", "415", "422", "500", "503"} <= analysis_operation["responses"].keys()
     assert "multipart/form-data" in analysis_operation["requestBody"]["content"]
-    assert analysis_operation["requestBody"]["content"]["multipart/form-data"]["schema"][
-        "required"
-    ] == ["image"]
+    body_ref = analysis_operation["requestBody"]["content"]["multipart/form-data"]["schema"]["$ref"]
+    body = schema["components"]["schemas"][body_ref.rsplit("/", 1)[-1]]
+    assert body["required"] == ["image"]
+    assert {"image", "client_request_id"} <= body["properties"].keys()
     assert "AnalysisResponse" in schema["components"]["schemas"]
     assert "CatalogResponse" in schema["components"]["schemas"]
     assert "ValidationErrorResponse" in schema["components"]["schemas"]
     assert "ValidationErrorBody" in schema["components"]["schemas"]
     planned_operations = {
-        "/api/v1/diagnoses": "post",
         "/api/v1/catalog": "get",
         "/api/v1/auth/register": "post",
         "/api/v1/auth/login": "post",
@@ -40,7 +42,7 @@ def test_planned_operations_are_documented_but_not_registered() -> None:
         schema["paths"][path][method]["x-solanumia-implementation-status"] == "planned"
         for path, method in planned_operations.items()
     )
-    assert client.post("/api/v1/diagnoses").status_code == 404
+    assert client.post("/api/v1/diagnoses").status_code == 422
 
 
 def test_validation_error_handler_uses_the_documented_envelope() -> None:

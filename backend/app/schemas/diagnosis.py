@@ -5,9 +5,10 @@ the disease taxonomy, confidence thresholds, or performance metrics. Those
 decisions belong to the inspected datasets and evaluated model artifact.
 """
 
+from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
 
 class PhotoMetadata(BaseModel):
@@ -51,6 +52,58 @@ class ModelIdentity(BaseModel):
 
     model_id: str = Field(description="Stable identifier of the evaluated model artifact.")
     model_version: str = Field(description="Version of the evaluated model artifact.")
+
+
+class DetectorOutcome(StrEnum):
+    TOMATO_LEAF = "TOMATO_LEAF"
+    NOT_TOMATO_LEAF = "NOT_TOMATO_LEAF"
+    INCONCLUSIVE = "INCONCLUSIVE"
+
+
+DETECTOR_MESSAGES: dict[DetectorOutcome, str] = {
+    DetectorOutcome.TOMATO_LEAF: "Se identificó una hoja de tomate para análisis posterior.",
+    DetectorOutcome.NOT_TOMATO_LEAF: (
+        "La imagen no parece mostrar una hoja de tomate. Elige otra fotografía."
+    ),
+    DetectorOutcome.INCONCLUSIVE: (
+        "No se pudo reconocer la hoja. Toma otra fotografía clara y cercana."
+    ),
+}
+
+
+class DetectorAvailability(StrEnum):
+    AVAILABLE = "available"
+    UNAVAILABLE = "unavailable"
+
+
+class DetectorResult(BaseModel):
+    """Detector outcome and processing provenance; unavailable never implies species."""
+
+    outcome: DetectorOutcome
+    model: ModelIdentity | None
+    availability: DetectorAvailability = DetectorAvailability.AVAILABLE
+    reason: str | None = None
+    processing: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def validate_availability(self) -> "DetectorResult":
+        if self.availability == DetectorAvailability.UNAVAILABLE:
+            if (
+                self.outcome != DetectorOutcome.INCONCLUSIVE
+                or self.model is not None
+                or not self.reason
+            ):
+                raise ValueError("Unavailable detector requires an inconclusive result and reason")
+        elif self.model is None:
+            raise ValueError("Available detector results require an artifact identity")
+        return self
+
+    @computed_field
+    @property
+    def message(self) -> str:
+        if self.availability == DetectorAvailability.UNAVAILABLE:
+            return "El detector de hojas de tomate no est? disponible."
+        return DETECTOR_MESSAGES[self.outcome]
 
 
 class CatalogReference(BaseModel):

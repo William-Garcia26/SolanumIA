@@ -26,6 +26,7 @@ from app.schemas.diagnosis import (
     AnalysisResponse,
     CatalogReference,
     ConfidenceObservation,
+    DetectorResult,
     InconclusiveResult,
     ModelIdentity,
     PhotoMetadata,
@@ -70,13 +71,6 @@ def _planned_operation(operation: dict[str, Any]) -> dict[str, Any]:
 
 
 def _planned_paths(api_prefix: str) -> dict[str, Any]:
-    no_scientific_result = {
-        "analysis_id": "example-analysis-id",
-        "photo": {"original_filename": "leaf-image.jpg", "content_type": "image/jpeg"},
-        "model": None,
-        "result": {"status": "inconclusive", "limitations": []},
-        "warnings": [],
-    }
     validation_error = {
         "error": {
             "code": "validation_error",
@@ -95,66 +89,6 @@ def _planned_paths(api_prefix: str) -> dict[str, Any]:
     }
 
     return {
-        f"{api_prefix}/diagnoses": {
-            "post": _planned_operation(
-                {
-                    "tags": ["analysis"],
-                    "summary": "Analiza una fotografia de hoja de tomate",
-                    "description": (
-                        "La entrada usa `multipart/form-data`; `image` es el archivo binario. "
-                        "Los demas campos son texto; la imagen no se codifica como JSON. "
-                        "Taxonomia, escala de confianza y metricas requieren un artefacto evaluado."
-                    ),
-                    "requestBody": {
-                        "required": True,
-                        "content": {
-                            "multipart/form-data": {
-                                "schema": {
-                                    "allOf": [{"$ref": "#/components/schemas/AnalysisRequest"}],
-                                    "type": "object",
-                                    "required": ["image"],
-                                    "properties": {
-                                        "image": {
-                                            "type": "string",
-                                            "format": "binary",
-                                            "description": "Archivo de imagen de la hoja.",
-                                        }
-                                    },
-                                },
-                                "encoding": {
-                                    "image": {"contentType": "image/jpeg, image/png, image/webp"}
-                                },
-                                "example": {
-                                    "image": "<archivo-binario>",
-                                    "client_request_id": "client-correlation-id",
-                                },
-                            }
-                        },
-                    },
-                    "responses": {
-                        "200": _response(
-                            "AnalysisResponse",
-                            "Resultado preliminar o no concluyente, con trazabilidad y limites.",
-                            no_scientific_result,
-                        ),
-                        "400": _response(
-                            "ErrorResponse", "Archivo o solicitud no procesable.", generic_error
-                        ),
-                        "415": _response(
-                            "ErrorResponse", "Tipo de archivo no admitido.", generic_error
-                        ),
-                        "422": _response(
-                            "ValidationErrorResponse",
-                            "Campos de formulario invalidos.",
-                            validation_error,
-                        ),
-                        "503": _response(
-                            "ErrorResponse", "Servicio de analisis no disponible.", generic_error
-                        ),
-                    },
-                }
-            )
-        },
         f"{api_prefix}/catalog": {
             "get": _planned_operation(
                 {
@@ -293,6 +227,7 @@ def _planned_paths(api_prefix: str) -> dict[str, Any]:
 CONTRACT_MODELS: tuple[type[BaseModel], ...] = (
     AnalysisRequest,
     AnalysisResponse,
+    DetectorResult,
     PhotoMetadata,
     ModelIdentity,
     CatalogReference,
@@ -345,16 +280,22 @@ def install_openapi_contracts(app: FastAPI, api_prefix: str) -> None:
             routes=app.routes,
         )
         _add_models(schema, CONTRACT_MODELS)
-        schema["paths"].update(_planned_paths(api_prefix))
+        planned = _planned_paths(api_prefix)
+        # This route never returns a successful analysis in the current phase.
+        schema["paths"][f"{api_prefix}/diagnoses"]["post"]["responses"].pop("200", None)
+        schema["paths"].update(planned)
         schema["tags"] = [
             {"name": "health", "description": "Operaciones activas de disponibilidad."},
-            {"name": "analysis", "description": "Contrato futuro de analisis de imagenes."},
+            {
+                "name": "analysis",
+                "description": "Validacion de imagen; analisis aun no disponible.",
+            },
             {"name": "catalog", "description": "Contrato futuro de taxonomia revisada."},
             {"name": "authorization", "description": "Contratos futuros de cuenta y acceso."},
             {"name": "administration", "description": "Contrato futuro de permisos."},
         ]
         schema["x-solanumia-contract-status"] = {
-            "active_paths": [f"{api_prefix}/health"],
+            "active_paths": [f"{api_prefix}/health", f"{api_prefix}/diagnoses"],
             "planned_operations_are_not_registered": True,
         }
         app.openapi_schema = schema
