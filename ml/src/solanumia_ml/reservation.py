@@ -33,6 +33,28 @@ class Proposal:
     blocking_reason: str
 
 
+def proposed_exclusion_groups(
+    records: Iterable[SplitPlanningRecord],
+    relations: Mapping[str, tuple[RecordKey, RecordKey]],
+) -> dict[str, tuple[str, ...]]:
+    """Find complete existing groups touched by proposed exclusion relations.
+
+    This does not merge groups, approve a quarantine, or resolve a relation.
+    Missing endpoints fail closed; callers must supply the complete inventory.
+    """
+    rows = tuple(records)
+    by_key = {row.key: row for row in rows}
+    if len(by_key) != len(rows) or any(not row.group_id for row in rows):
+        raise ValueError("Invalid or repeated inventory record")
+    result: dict[str, set[str]] = {}
+    for relation, endpoints in relations.items():
+        if not relation or len(endpoints) != 2 or any(key not in by_key for key in endpoints):
+            raise ValueError("Invalid relation or missing inventory endpoint")
+        for key in endpoints:
+            result.setdefault(by_key[key].group_id, set()).add(relation)
+    return {group: tuple(sorted(names)) for group, names in sorted(result.items())}
+
+
 def propose_reservations(
     records: Iterable[SplitPlanningRecord],
     candidates: Iterable[AuditCandidate],

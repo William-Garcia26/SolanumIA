@@ -1,5 +1,11 @@
 # Plan de ejecución preliminar de entrenamiento
 
+## Decisión interna del responsable — 2026-10-25
+
+El responsable del proyecto confirma el uso previsto de las fotografías locales de PlantVillage y Tomato-Village para desarrollar el prototipo académico SolanumIA y solicita una primera ejecución exploratoria CPU con las 18 etiquetas originales, condicionada a demostrar la elegibilidad de desarrollo y la protección de reservas y pendientes. Esta es una autorización interna de intención y alcance; no acredita licencia ni permiso concedido por terceros. Las condiciones de derechos documentadas siguen pendientes.
+
+La ejecución solicitada no pudo iniciarse: los insumos disponibles no acreditan grupos aprobados de desarrollo ni identifican reservas y cuarentenas finales. Los grupos sin decisión permanecen pendientes y fuera de la selección. La decisión no aprueba ninguna puerta B3C ni modifica el bloqueo del entrenamiento oficial; tampoco convierte una simulación en reserva aprobada.
+
 **Estado: bloqueado.** No se ha seleccionado un subconjunto real ni se ha entrenado. B3C sigue NO_AUTORIZADO; ninguna de sus seis puertas se declara aprobada. Las métricas futuras serán exploratorias, nunca evaluación final ni diagnóstico.
 
 ## Contrato

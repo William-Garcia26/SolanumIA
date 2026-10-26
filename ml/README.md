@@ -2,6 +2,12 @@
 
 Este paquete separa la investigación reproducible de la API. Sus módulos no descargan datasets, no cargan pesos desde internet y no entrenan por efecto de importación.
 
+## Inspección técnica de candidatos
+
+`inspect_candidate_manifest` en `solanumia_ml.image_batches` recibe el CSV en bytes y las raíces locales por fuente. Conserva el SHA-256 del CSV, la versión, los identificadores, etiquetas y componentes; valida rutas y asigna los índices originales. `inspect_candidate_batches` decodifica JPEG/PNG de una sola partición en lotes RGB de 224 × 224, con sus registros de trazabilidad. Sus píxeles permanecen en 0–255: la capa interna de MobileNetV2 aplica `preprocess_input` una sola vez. Es una inspección técnica, no una autorización ni una demostración de independencia.
+
+Una futura entrada de entrenamiento deberá verificar una selección aprobada contra los inventarios, las seis puertas B3C y las decisiones de grupos, reservas y cuarentenas, y vincular esa evidencia y el SHA-256 a la ejecución antes de consumir lotes de desarrollo. Este adaptador no realiza esa autorización; `train_real_selection` y `prepare_image_batches` siguen bloqueados para cualquier entrada, incluidos manifiestos `NO_AUTORIZADO`. La evaluación provisional debe permanecer separada.
+
 ## Inspección B3A
 
 `solanumia_ml.datasets` declara las fuentes previstas, incluida su URL original de Kaggle. `solanumia_ml.manifests.inspect_dataset(root, source)` hace una inspección de solo lectura de una copia local ya autorizada:
