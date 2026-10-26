@@ -5,7 +5,6 @@ import { Btn } from "../layout/LovableLayout";
 
 import {
     guardarConsentimiento,
-    obtenerConsentimiento,
 } from "../../services/consentService";
 
 import type { Consentimiento } from "../../types/analysis";
@@ -15,26 +14,18 @@ interface ConsentPanelProps {
 }
 
 export function ConsentPanel({ onDone }: ConsentPanelProps) {
-    const [historial, setHistorial] = useState(
-        () => obtenerConsentimiento().guardarHistorial,
-    );
-
-    const [imagenes, setImagenes] = useState(
-        () => obtenerConsentimiento().guardarImagenes,
-    );
-
     const [error, setError] = useState("");
 
     function confirmar() {
         const consentimiento: Consentimiento = {
-            guardarHistorial: historial,
-            guardarImagenes: historial && imagenes,
+            guardarHistorial: false,
+            guardarImagenes: false,
             respondido: true,
         };
 
         if (!guardarConsentimiento(consentimiento)) {
             setError(
-                "No fue posible guardar sus preferencias. Revise el almacenamiento del navegador.",
+                "No fue posible registrar sus opciones de privacidad."
             );
             return;
         }
@@ -50,42 +41,37 @@ export function ConsentPanel({ onDone }: ConsentPanelProps) {
             </h2>
 
             <p className="text-muted-foreground">
-                Usted decide si desea guardar sus resultados y
-                fotografías en este dispositivo. Puede realizar
-                un análisis sin guardar estos datos.
+                SolanumIA utiliza la fotografía seleccionada
+                únicamente para demostrar el funcionamiento
+                del análisis de hojas de tomate.
             </p>
 
-            <label className="flex items-start gap-3 text-base">
-                <input
-                    type="checkbox"
-                    className="mt-1 h-6 w-6 accent-primary"
-                    checked={historial}
-                    onChange={(e) => setHistorial(e.target.checked)}
-                />
+            <div className="space-y-3 rounded-xl border border-border bg-muted/40 p-4">
+                <p className="font-semibold">
+                    ¿Cómo se utilizan sus datos?
+                </p>
 
-                <span>
-                    <strong>Guardar historial</strong> de resultados,
-                    incluyendo fecha y categoría.
-                </span>
-            </label>
+                <p className="text-sm text-muted-foreground">
+                    La fotografía y el resultado de demostración
+                    se mantienen temporalmente en memoria
+                    mientras utiliza la aplicación.
+                </p>
 
-            <label
-                className={`flex items-start gap-3 text-base ${!historial ? "opacity-50" : ""
-                    }`}
-            >
-                <input
-                    type="checkbox"
-                    disabled={!historial}
-                    className="mt-1 h-6 w-6 accent-primary"
-                    checked={historial && imagenes}
-                    onChange={(e) => setImagenes(e.target.checked)}
-                />
+                <p className="text-sm text-muted-foreground">
+                    Actualmente no se guarda un historial permanente
+                    ni se almacenan fotografías en una base de datos.
+                </p>
 
-                <span>
-                    <strong>Guardar también las fotografías</strong>
-                    {" "}junto al historial.
-                </span>
-            </label>
+                <p className="text-sm text-muted-foreground">
+                    Puede eliminar el resultado y la fotografía
+                    temporal desde Configuración.
+                </p>
+            </div>
+
+            <p className="text-sm text-muted-foreground">
+                Esta demostración no genera diagnósticos agrícolas
+                mediante inteligencia artificial.
+            </p>
 
             {error && (
                 <p role="alert" className="text-sm text-tomato">
@@ -102,8 +88,10 @@ export function ConsentPanel({ onDone }: ConsentPanelProps) {
             </Btn>
 
             <p className="text-xs text-muted-foreground">
-                Sus preferencias se guardarán en este navegador.
-                Podrá cambiarlas posteriormente.
+                Se registrará únicamente que respondió
+                este aviso de privacidad en el navegador.
+                Si se incorporan funciones de almacenamiento,
+                será necesario solicitar una nueva autorización.
             </p>
         </section>
     );

@@ -1,124 +1,104 @@
 
-    import {
-    fireEvent,
-    render,
-    screen,
-    } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 
-    import {
-    beforeEach,
-    describe,
-    expect,
-    it,
-    vi,
-    } from "vitest";
+import { ConsentPanel } from "./ConsentPanel";
+import { obtenerConsentimiento } from "../../services/consentService";
 
-    import { ConsentPanel } from "./ConsentPanel";
-    import { obtenerConsentimiento } from "../../services/consentService";
-
-    describe("Formulario de consentimiento", () => {
+describe("Formulario de consentimiento", () => {
     beforeEach(() => {
         localStorage.clear();
+        vi.restoreAllMocks();
     });
 
-    it("muestra las opciones desactivadas inicialmente", () => {
+    it("muestra la información de privacidad", () => {
         render(<ConsentPanel onDone={vi.fn()} />);
 
-        const historial = screen.getByRole("checkbox", {
-        name: /Guardar historial/i,
-        });
+        expect(
+            screen.getByRole("heading", {
+                name: "Antes de empezar: su privacidad",
+            }),
+        ).toBeInTheDocument();
 
-        const imagenes = screen.getByRole("checkbox", {
-        name: /Guardar también las fotografías/i,
-        });
+        expect(
+            screen.getByText(/no se guarda un historial permanente/i),
+        ).toBeInTheDocument();
 
-        expect(historial).not.toBeChecked();
-        expect(imagenes).not.toBeChecked();
-        expect(imagenes).toBeDisabled();
+        expect(
+            screen.queryAllByRole("checkbox"),
+        ).toHaveLength(0);
     });
 
-    it("permite continuar sin guardar datos", () => {
+    it("permite continuar sin guardar historial ni fotografías", () => {
         const onDone = vi.fn();
 
         render(<ConsentPanel onDone={onDone} />);
 
         fireEvent.click(
-        screen.getByRole("button", {
-            name: "Confirmar mis opciones",
-        }),
+            screen.getByRole("button", {
+                name: "Confirmar mis opciones",
+            }),
         );
 
         expect(onDone).toHaveBeenCalledWith({
-        guardarHistorial: false,
-        guardarImagenes: false,
-        respondido: true,
+            guardarHistorial: false,
+            guardarImagenes: false,
+            respondido: true,
         });
 
-        expect(obtenerConsentimiento().respondido).toBe(true);
+        expect(obtenerConsentimiento()).toEqual({
+            guardarHistorial: false,
+            guardarImagenes: false,
+            respondido: true,
+        });
     });
 
-    it("permite autorizar historial y fotografías", () => {
+    it("desactiva las preferencias antiguas de almacenamiento", () => {
+        localStorage.setItem(
+            "solanum.consent",
+            JSON.stringify({
+                guardarHistorial: true,
+                guardarImagenes: true,
+                respondido: true,
+            }),
+        );
+
+        render(<ConsentPanel onDone={vi.fn()} />);
+
+        fireEvent.click(
+            screen.getByRole("button", {
+                name: "Confirmar mis opciones",
+            }),
+        );
+
+        expect(obtenerConsentimiento()).toEqual({
+            guardarHistorial: false,
+            guardarImagenes: false,
+            respondido: true,
+        });
+    });
+
+    it("muestra un error si no puede guardar el consentimiento", () => {
         const onDone = vi.fn();
+
+        vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+            throw new Error("Almacenamiento no disponible");
+        });
 
         render(<ConsentPanel onDone={onDone} />);
 
         fireEvent.click(
-        screen.getByRole("checkbox", {
-            name: /Guardar historial/i,
-        }),
+            screen.getByRole("button", {
+                name: "Confirmar mis opciones",
+            }),
         );
 
-        fireEvent.click(
-        screen.getByRole("checkbox", {
-            name: /Guardar también las fotografías/i,
-        }),
+        expect(
+            screen.getByRole("alert"),
+        ).toHaveTextContent(
+            "No fue posible registrar sus opciones de privacidad.",
         );
 
-        fireEvent.click(
-        screen.getByRole("button", {
-            name: "Confirmar mis opciones",
-        }),
-        );
-
-        expect(onDone).toHaveBeenCalledWith({
-        guardarHistorial: true,
-        guardarImagenes: true,
-        respondido: true,
-        });
+        expect(onDone).not.toHaveBeenCalled();
     });
-
-    it("no permite guardar fotografías sin historial", () => {
-        const onDone = vi.fn();
-
-        render(<ConsentPanel onDone={onDone} />);
-
-        const historial = screen.getByRole("checkbox", {
-        name: /Guardar historial/i,
-        });
-
-        const imagenes = screen.getByRole("checkbox", {
-        name: /Guardar también las fotografías/i,
-        });
-
-        fireEvent.click(historial);
-        fireEvent.click(imagenes);
-
-        // Retiramos la autorización del historial.
-        fireEvent.click(historial);
-
-        expect(imagenes).toBeDisabled();
-        expect(imagenes).not.toBeChecked();
-
-        fireEvent.click(
-        screen.getByRole("button", {
-            name: "Confirmar mis opciones",
-        }),
-        );
-
-        expect(onDone).toHaveBeenCalledWith({
-        guardarHistorial: false,
-        guardarImagenes: false,
-        respondido: true,
-        });
-    });
-    });
+});
