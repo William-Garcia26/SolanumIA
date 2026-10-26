@@ -31,9 +31,10 @@ class TrainingOptions:
 def train_real_selection(*_args: object, **_kwargs: object) -> None:
     """Block before inspecting any data; a future reviewed authorization is required.
 
-    Neither flags nor a caller-constructed plan can authorize this operation.
-    The current selector only emits non-executable proposals, not authorized
-    selection manifests. B3C and independent-test protection remain binding.
+    Neither flags, registry paths, hashes nor caller-constructed verification
+    results can authorize this operation. The experimental B3C registry has no
+    established trust boundary. Verification and consumption must also bind
+    the protected reservation and the exact image bytes used by the trainer.
     """
     raise ExperimentalStepPending("Real training is blocked: B3C and a reviewed selection authorization are required")
 

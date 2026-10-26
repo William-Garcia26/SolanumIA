@@ -3,6 +3,7 @@ import math
 import tempfile
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from PIL import Image
@@ -18,9 +19,12 @@ from solanumia_ml.real_trainer import (
 
 
 def test_real_entry_is_unconditionally_blocked(tmp_path):
-    for selection in (None, {"authorized": True, "b3c": "AUTORIZADO"}):
+    forged = SimpleNamespace(approval_sha256="a" * 64, manifest_sha256="b" * 64,
+                             selection_version="fake", seed=42, reviewer="reviewer")
+    for selection in (None, {"authorized": True, "b3c": "AUTORIZADO"}, forged):
         with pytest.raises(ExperimentalStepPending, match="B3C"):
-            train_real_selection(selection, output_dir=tmp_path, authorized=True)
+            train_real_selection(selection, output_dir=tmp_path, authorized=True,
+                                 registry_path=tmp_path, trusted_approval_sha256="a" * 64)
     assert not list(tmp_path.iterdir())
 
 
