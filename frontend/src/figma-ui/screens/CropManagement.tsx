@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import {
   AlertTriangle,
   Camera,
@@ -16,7 +17,7 @@ import {
 } from "lucide-react";
 
 import { ConsentPanel } from "../../components/analysis/ConsentPanel";
-import { obtenerConsentimiento } from "../../services/consentService";
+import { consentimientoInicial, guardarConsentimiento, obtenerConsentimiento, } from "../../services/consentService";
 import { analizarHoja } from "../../services/analysisService";
 import { sesionAnalisis } from "../../services/analysisSession";
 
@@ -37,15 +38,15 @@ export default function AnalyzeLeaf() {
   const abortRef = useRef<AbortController | null>(null);
 
   const [consentOk, setConsentOk] = useState(() => {
-  const pendiente = localStorage.getItem(
-    "solanumia_privacidad_pendiente"
-  );
+    const pendiente = localStorage.getItem(
+      "solanumia_privacidad_pendiente"
+    );
 
-  return (
-    obtenerConsentimiento().respondido &&
-    pendiente !== "true"
-  );
-});
+    return (
+      obtenerConsentimiento().respondido &&
+      pendiente !== "true"
+    );
+  });
 
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
@@ -155,16 +156,20 @@ export default function AnalyzeLeaf() {
     }
   }
 
-  function cambiarPrivacidad() {
-    clearImage();
 
-    localStorage.setItem(
-      "solanumia_privacidad_pendiente",
-      "true"
-    );
+  function cambiarPrivacidad() {
+    if (!guardarConsentimiento(consentimientoInicial)) {
+      setError(
+        "No fue posible actualizar la privacidad. Inténtalo nuevamente."
+      );
+      return;
+    }
+
+    clearImage();
 
     setConsentOk(false);
   }
+
 
   return (
     <section className="space-y-6">

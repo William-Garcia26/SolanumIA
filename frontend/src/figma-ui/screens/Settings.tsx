@@ -15,25 +15,65 @@ import {
 } from "lucide-react";
 
 import { sesionAnalisis } from "../../services/analysisSession";
-import { obtenerConsentimiento } from "../../services/consentService";
+
+import {
+  consentimientoInicial,
+  guardarConsentimiento,
+  obtenerConsentimiento,
+} from "../../services/consentService";
 
 export default function Settings() {
   const [tieneSesion, setTieneSesion] = useState(
     () => sesionAnalisis.obtener() !== null
   );
 
-  const [consentimiento] = useState(
+  const [consentimiento, setConsentimiento] = useState(
     () => obtenerConsentimiento().respondido
   );
 
   const [mensaje, setMensaje] = useState("");
+  const [mensajePrivacidad, setMensajePrivacidad] = useState("");
+  const [errorPrivacidad, setErrorPrivacidad] = useState("");
 
+  // Eliminar la fotografía y el resultado temporal.
   function eliminarDatosSesion() {
     sesionAnalisis.limpiar();
     setTieneSesion(false);
+
     setMensaje(
       "Se eliminó el resultado temporal y la fotografía " +
       "asociada de la sesión de análisis."
+    );
+  }
+
+  // Revocar el consentimiento guardado en el navegador.
+  function revocarConsentimiento() {
+    setErrorPrivacidad("");
+    setMensajePrivacidad("");
+
+    const guardado = guardarConsentimiento(consentimientoInicial);
+
+    if (!guardado) {
+      setErrorPrivacidad(
+        "No fue posible revocar el consentimiento. " +
+        "Inténtalo nuevamente."
+      );
+      return;
+    }
+
+    // Eliminar los datos temporales del último análisis.
+    sesionAnalisis.limpiar();
+
+    // Actualizar los estados de la pantalla.
+    setConsentimiento(false);
+    setTieneSesion(false);
+    setMensaje("");
+
+    setMensajePrivacidad(
+      "Consentimiento revocado correctamente. " +
+      "Se eliminaron los datos temporales del último análisis. " +
+      "Para analizar otra fotografía, deberás confirmar " +
+      "nuevamente el aviso de privacidad."
     );
   }
 
@@ -68,7 +108,7 @@ export default function Settings() {
         </div>
       </div>
 
-      {/* Privacidad */}
+      {/* Privacidad y consentimiento */}
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
         <div className="flex items-center gap-3 border-b border-gray-200 p-6">
           <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-purple-100">
@@ -100,11 +140,10 @@ export default function Settings() {
             </div>
 
             <span
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                consentimiento
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold ${consentimiento
                   ? "bg-green-100 text-green-800"
                   : "bg-amber-100 text-amber-800"
-              }`}
+                }`}
             >
               {consentimiento
                 ? "Opciones respondidas"
@@ -124,17 +163,52 @@ export default function Settings() {
             </div>
           </div>
 
-          <Link
-            to="/dashboard/crops"
-            className="inline-flex items-center gap-2 rounded-lg border border-[#2E7D32] px-5 py-3 text-sm font-semibold text-[#2E7D32] hover:bg-green-50"
-          >
-            <ShieldCheck className="h-5 w-5" />
-            Ir a las opciones de privacidad
-          </Link>
+          {/* Acciones de privacidad */}
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/dashboard/crops"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#2E7D32] px-5 py-3 text-sm font-semibold text-[#2E7D32] hover:bg-green-50"
+            >
+              <ShieldCheck className="h-5 w-5" />
+              Ir a las opciones de privacidad
+            </Link>
+
+            <button
+              type="button"
+              onClick={revocarConsentimiento}
+              disabled={!consentimiento}
+              className="inline-flex items-center gap-2 rounded-lg border border-red-600 px-5 py-3 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Trash2 className="h-5 w-5" />
+              Revocar consentimiento
+            </button>
+          </div>
+
+          {/* Mensajes de privacidad */}
+          {mensajePrivacidad && (
+            <div
+              role="status"
+              className="flex items-start gap-2 rounded-lg bg-green-50 p-4 text-sm text-green-800"
+            >
+              <CheckCircle className="h-5 w-5 shrink-0" />
+              <p>{mensajePrivacidad}</p>
+            </div>
+          )}
+
+          {errorPrivacidad && (
+            <p
+              role="alert"
+              className="rounded-lg bg-red-50 p-4 text-sm text-red-700"
+            >
+              {errorPrivacidad}
+            </p>
+          )}
 
           <p className="text-xs text-gray-500">
-            En la pantalla de análisis puedes utilizar
-            «Cambiar opciones de privacidad».
+            Puedes revocar el consentimiento en cualquier
+            momento. Esta acción elimina el último análisis
+            temporal y requiere confirmar nuevamente el aviso
+            antes de seleccionar otra fotografía.
           </p>
         </div>
       </div>
@@ -171,11 +245,10 @@ export default function Settings() {
             </div>
 
             <span
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                tieneSesion
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold ${tieneSesion
                   ? "bg-green-100 text-green-800"
                   : "bg-gray-100 text-gray-600"
-              }`}
+                }`}
             >
               {tieneSesion
                 ? "Disponible"
@@ -224,6 +297,7 @@ export default function Settings() {
         </div>
 
         <div className="divide-y divide-gray-100 px-6">
+          {/* Notificaciones */}
           <div className="flex items-start gap-4 py-5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-100">
               <Bell className="h-5 w-5 text-blue-700" />
@@ -241,6 +315,7 @@ export default function Settings() {
             </div>
           </div>
 
+          {/* Historial */}
           <div className="flex items-start gap-4 py-5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-100">
               <History className="h-5 w-5 text-amber-700" />
@@ -258,6 +333,7 @@ export default function Settings() {
             </div>
           </div>
 
+          {/* Preferencias */}
           <div className="flex items-start gap-4 py-5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-green-100">
               <ImageIcon className="h-5 w-5 text-[#2E7D32]" />
