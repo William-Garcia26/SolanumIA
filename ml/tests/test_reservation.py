@@ -4,6 +4,7 @@ from solanumia_ml.reservation import (
     Assignment,
     State,
     propose_reservations,
+    proposed_exclusion_groups,
     validate_assignments,
 )
 from solanumia_ml.splitting import RecordKey, SplitPlanningRecord
@@ -24,6 +25,16 @@ def test_group_integrity_and_traceability():
         validate_assignments([Assignment(a, State.CUARENTENA, "review")] * 2, valid)
     with pytest.raises(ValueError, match="Invalid"):
         validate_assignments([Assignment(a, State.CUARENTENA, "")], valid)
+
+
+def test_proposed_exclusions_cover_existing_groups_without_merging():
+    a, b, c = row("a", "g"), row("b", "g"), row("c", "h")
+    relations = {"11": (a.key, c.key), "pending": (b.key, c.key)}
+    assert proposed_exclusion_groups([a, b, c], relations) == {
+        "g": ("11", "pending"), "h": ("11", "pending")
+    }
+    with pytest.raises(ValueError, match="missing"):
+        proposed_exclusion_groups([a, b], relations)
 
 
 def test_default_pending_and_reproducible():
