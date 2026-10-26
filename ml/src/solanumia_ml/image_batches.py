@@ -13,6 +13,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from .exceptions import ExperimentalStepPending
 from .experiment import class_index, first_experiment_config
+from .manifests import ManifestRecord
 from .preparation import PreliminaryPlan, _verified_inventory
 from .reservation import State
 from .selection import protected_image_reference
@@ -38,6 +39,39 @@ class CandidateManifest:
     sha256: str
     selection_version: str
     records: tuple[CandidateImage, ...]
+
+
+def verify_candidate_content(manifest: CandidateManifest, inventory: tuple[ManifestRecord, ...]) -> None:
+    """Compare selected files with the frozen inventory, without granting approval.
+
+    Call immediately before consuming images; this check alone cannot prevent a
+    file being changed subsequently, or establish independence of acquisitions.
+    """
+    indexed = {}
+    for row in inventory:
+        key = (row.source_id, row.image_path)
+        if key in indexed:
+            raise ValueError("Duplicate inventory identity")
+        indexed[key] = row
+    hashes = {}
+    for candidate in manifest.records:
+        row = indexed.get((candidate.source_id, candidate.relative_path))
+        if row is None or row.original_label != candidate.original_label:
+            raise ValueError("Candidate identity or label does not match inventory")
+        if (not isinstance(row.sha256, str) or len(row.sha256) != 64
+                or any(c not in "0123456789abcdef" for c in row.sha256)):
+            raise ValueError("Invalid inventory SHA-256")
+        digest = hashlib.sha256()
+        with candidate.path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        if digest.hexdigest() != row.sha256:
+            raise ValueError(f"Image content differs from inventory: {candidate.image_id}")
+        previous = hashes.setdefault(row.sha256, (candidate.component_id, candidate.partition,
+                                                   candidate.source_id, candidate.original_label))
+        if previous != (candidate.component_id, candidate.partition,
+                        candidate.source_id, candidate.original_label):
+            raise ValueError("Exact duplicate crosses a component, partition or label")
 
 
 def inspect_candidate_manifest(payload: bytes, roots: Mapping[str, Path]) -> CandidateManifest:

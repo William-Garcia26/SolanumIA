@@ -156,3 +156,31 @@ def test_model_applies_preprocessing_to_adapter_pixels(fixture_manifest, monkeyp
     np.testing.assert_array_equal(seen["input"], pixels)
     np.testing.assert_allclose(seen["preprocessed"], pixels / 127.5 - 1)
     assert seen["weights"] is None
+
+
+def test_candidate_adapter_feeds_training_batches(tmp_path, monkeypatch):
+    from solanumia_ml import real_trainer
+
+    rows, roots = [], {}
+    for item in first_experiment_config().classes:
+        root = tmp_path / item.source_id
+        root.mkdir(exist_ok=True)
+        roots[item.source_id] = root
+        name = f"{item.index}.png"
+        Image.new("RGB", (3, 3), (item.index, 20, 30)).save(root / name)
+        rows.append(dict(zip(FIELDS, (f"{item.source_id}:{name}", item.source_id,
+                         item.original_label, f"group-{item.index}", "desarrollo",
+                         name, "NO_AUTORIZADO", "v1"))))
+    manifest = inspect_candidate_manifest(csv_bytes(rows), roots)
+
+    def capture(config, options, batches, output_dir):
+        result = list(batches())
+        assert len(result) == 9
+        assert np.concatenate([labels for _, labels in result]).tolist() == list(range(18))
+        assert result[0][0].shape == (2, 224, 224, 3)
+        return "connected"
+
+    monkeypatch.setattr(real_trainer, "_train_batches", capture)
+    assert real_trainer._execute_candidate_batches(
+        first_experiment_config(), real_trainer.TrainingOptions(1, 2), manifest, tmp_path / "out"
+    ) == "connected"

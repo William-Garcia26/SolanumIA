@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .exceptions import ExperimentalStepPending
 from .experiment import ExperimentConfig, first_experiment_config
-from .image_batches import _synthetic_batches
+from .image_batches import _synthetic_batches, inspect_candidate_batches
 from .preliminary import compile_preliminary_model
 
 
@@ -58,6 +58,30 @@ def _execute_batches(config: ExperimentConfig, options: TrainingOptions, referen
         raise ValueError("Invalid class index")
     if {index for _, index in references} != set(range(18)):
         raise ValueError("All 18 original classes must be represented")
+    return _train_batches(config, options, lambda: _synthetic_batches(references, options.batch_size), output_dir)
+
+
+def _execute_candidate_batches(config, options, manifest, output_dir):
+    """Exercise the candidate adapter in synthetic tests; does not authorize real data."""
+    options.validate()
+    records = tuple(row for row in manifest.records if row.partition == "desarrollo")
+    if not records or len(records) > config.resource_limits.max_images:
+        raise ValueError("Invalid image count")
+    if {row.class_index for row in records} != set(range(18)):
+        raise ValueError("All 18 original classes must be represented")
+    def batches():
+        for pixels, labels, _ in inspect_candidate_batches(manifest, "desarrollo", batch_size=options.batch_size):
+            yield pixels, labels
+    return _train_batches(config, options, batches, output_dir)
+
+
+def _train_batches(config, options, batches, output_dir):
+    options.validate()
+    config.validate()
+    if (config.classes != first_experiment_config().classes
+            or config.resource_limits.device != "cpu"
+            or config.resource_limits.pretrained_weights != "none"):
+        raise ValueError("The original 18-class CPU contract is required")
     output_dir = Path(output_dir)
     # An exclusive directory prevents overwriting earlier experiment artifacts.
     output_dir.mkdir(parents=False, exist_ok=False)
@@ -71,7 +95,7 @@ def _execute_batches(config: ExperimentConfig, options: TrainingOptions, referen
             history = []
             for epoch in range(options.epochs):
                 total_loss = total_correct = count = 0
-                for pixels, labels in _synthetic_batches(references, options.batch_size):
+                for pixels, labels in batches():
                     with tf.GradientTape() as tape:
                         predictions = model(pixels, training=True)
                         loss = tf.reduce_mean(tf.keras.losses.sparse_categorical_crossentropy(labels, predictions))
