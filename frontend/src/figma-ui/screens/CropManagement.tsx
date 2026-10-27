@@ -538,10 +538,35 @@ export default function AnalyzeLeaf() {
                   )}
                 </button>
 
+                <div
+                  id="aviso-envio-fotografia"
+                  className="mt-4 space-y-2 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900"
+                >
+                  <h3 className="font-semibold">
+                    Envío de fotografía al servidor
+                  </h3>
+
+                  <p>
+                    Al pulsar «Probar conexión con API», enviarás
+                    el archivo original de la fotografía, su nombre
+                    y tipo al servidor de SolanumIA para validar
+                    su formato, tamaño y contenido. Seleccionarla
+                    o usar la demostración no la envía.
+                  </p>
+
+                  <p>
+                    Actualmente no se guarda un historial permanente
+                    ni se almacenan fotografías en una base de datos.
+                    Cancelar el envío o eliminar la fotografía del navegador
+                    no revierte una transferencia ya realizada.
+                  </p>
+                </div>
+
                 {/* Botón de conexión con FastAPI */}
                 <button
                   type="button"
                   onClick={handleApi}
+                  aria-describedby="aviso-envio-fotografia"
                   disabled={!selectedImage || isAnalyzing}
                   className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-[#2E7D32] px-4 py-3 font-semibold text-[#2E7D32] transition-colors hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >

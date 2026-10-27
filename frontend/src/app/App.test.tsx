@@ -59,6 +59,20 @@ describe("App navigation", () => {
   });
 
   // PRUEBA 2: Acceso a la pantalla original de análisis
+  it.each([
+    ["/dashboard", "Cuidá tu cultivo desde la primera señal", "Todavía no hay una demostración"],
+    ["/dashboard/risks", "Resultados de análisis", "No hay resultados disponibles"],
+    ["/dashboard/reports", "Reportes", "Todavía no hay reportes"],
+    ["/dashboard/profile", "Perfil", "Sin actividad disponible"],
+  ])("permite entrar directamente a %s sin datos y conserva un solo título principal", (path, titulo, vacio) => {
+    renderRoute(path);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: titulo, level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: vacio })).toBeInTheDocument();
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Ir al contenido principal" })).toBeInTheDocument();
+  });
+
   it("supports direct entry to /analizar", () => {
     renderRoute("/analizar");
 

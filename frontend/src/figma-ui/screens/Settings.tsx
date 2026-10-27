@@ -163,6 +163,35 @@ export default function Settings() {
             </div>
           </div>
 
+          <div className="space-y-3 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-900">
+            <h3 className="font-semibold">
+              Envío de fotografías al servidor
+            </h3>
+
+            <p>
+              Seleccionar una fotografía o usar «Probar análisis (demo)»
+              mantiene la imagen en el navegador. Al pulsar
+              «Probar conexión con API», envías el archivo original,
+              su nombre y tipo al servidor de SolanumIA.
+            </p>
+
+            <p>
+              El servidor procesa la fotografía temporalmente para validar
+              su formato, tamaño y contenido. Actualmente no genera
+              diagnósticos ni utiliza las fotografías para entrenar modelos.
+              No se guarda un historial permanente ni se almacenan
+              fotografías en una base de datos.
+            </p>
+
+            <p>
+              Eliminar los datos de la sesión o revocar el consentimiento
+              borra los datos temporales del navegador. Estas acciones,
+              al igual que cancelar un envío, no revierten una transferencia
+              ya realizada al servidor. Evita incluir personas, documentos
+              u otros datos personales en la fotografía o en el nombre del archivo.
+            </p>
+          </div>
+
           {/* Acciones de privacidad */}
           <div className="flex flex-wrap gap-3">
             <Link

@@ -49,3 +49,7 @@ html { scroll-behavior: smooth; scrollbar-color: var(--color-sprout) var(--color
 
 /* Keep keyboard focus visible regardless of utility classes. */
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+/* Long filenames must wrap inside cards, including at narrow mobile widths. */
+.dashboard-shell { overflow-wrap: anywhere; }
+.dashboard-shell :is(a, button, input, select) { min-height: 44px; }

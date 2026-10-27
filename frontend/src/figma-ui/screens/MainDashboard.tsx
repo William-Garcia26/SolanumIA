@@ -147,7 +147,7 @@ export default function MainDashboard() {
 
       {/* Paneles de información */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <section className="rounded-xl border border-gray-200 bg-white p-6">
+        <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
           <div className="mb-4 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-100">
               <ChartNoAxesCombined className="h-5 w-5 text-[#2E7D32]" />
@@ -172,7 +172,7 @@ export default function MainDashboard() {
           </div>
         </section>
 
-        <section className="rounded-xl border border-gray-200 bg-white p-6">
+        <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
           <div className="mb-4 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-100">
               <Sprout className="h-5 w-5 text-[#2E7D32]" />
@@ -201,7 +201,7 @@ export default function MainDashboard() {
 
       {/* Última demostración y accesos rápidos */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <section className="rounded-xl border border-gray-200 bg-white p-6 lg:col-span-2">
+        <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 lg:col-span-2">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-gray-800">
@@ -216,7 +216,7 @@ export default function MainDashboard() {
             {sesion && (
               <Link
                 to="/dashboard/risks"
-                className="inline-flex items-center gap-2 text-sm font-medium text-[#2E7D32] hover:underline"
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#2E7D32] hover:underline"
               >
                 Ver resultado
                 <ArrowRight className="h-4 w-4" />
@@ -238,9 +238,9 @@ export default function MainDashboard() {
                     {sesion.archivo.name}
                   </p>
 
-                  <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-                    <CalendarClock className="h-4 w-4" />
-                    {fecha}
+                  <p className="mt-3 flex items-start gap-2 text-sm text-gray-600">
+                    <CalendarClock aria-hidden="true" className="h-4 w-4 shrink-0" />
+                    <time dateTime={sesion.resultado.fecha} className="min-w-0">{fecha}</time>
                   </p>
 
                   <p className="mt-3 text-sm text-amber-800">
@@ -251,7 +251,7 @@ export default function MainDashboard() {
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50 p-8 text-center">
+            <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50 p-4 text-center sm:p-8">
               <FileImage className="mx-auto mb-3 h-10 w-10 text-gray-400" />
 
               <h3 className="font-semibold text-gray-700">
@@ -273,13 +273,13 @@ export default function MainDashboard() {
           )}
 
           <p className="mt-4 text-xs text-gray-500">
-            La información se conserva únicamente en memoria
-            y puede desaparecer al recargar la aplicación.
+            Los datos temporales se eliminan al recargar o cerrar esta pestaña.
+            Puedes exportar un resumen de la última demostración en Reportes.
           </p>
         </section>
 
         <section className="space-y-4">
-          <div className="rounded-xl border border-gray-200 bg-white p-6">
+          <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
             <h2 className="mb-4 text-lg font-semibold text-gray-800">
               Accesos rápidos
             </h2>

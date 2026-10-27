@@ -1,6 +1,7 @@
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import * as Dialog from "@radix-ui/react-dialog";
 import {
   Calendar,
   Download,
@@ -34,6 +35,19 @@ export default function Reports() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [showDetails, setShowDetails] = useState(false);
+  const [exportMessage, setExportMessage] = useState("");
+  const [exportError, setExportError] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+  const invalidDates = Boolean(startDate && endDate && startDate > endDate);
+  const hasFilters = Boolean(searchTerm || startDate || endDate || categoryFilter !== "Todas");
+
+  function limpiarFiltros() {
+    setSearchTerm("");
+    setCategoryFilter("Todas");
+    setStartDate("");
+    setEndDate("");
+    searchRef.current?.focus();
+  }
 
   const reporte = sesion
     ? {
@@ -52,10 +66,10 @@ export default function Reports() {
     (
       reporte.nombre
         .toLowerCase()
-        .includes(searchTerm.toLowerCase()) ||
+        .includes(searchTerm.trim().toLowerCase()) ||
       reporte.tipo
         .toLowerCase()
-        .includes(searchTerm.toLowerCase())
+        .includes(searchTerm.trim().toLowerCase())
     );
 
   const coincideCategoria =
@@ -69,12 +83,15 @@ export default function Reports() {
 
   const mostrarReporte =
     !!reporte &&
+    !invalidDates &&
     coincideBusqueda &&
     coincideCategoria &&
     coincideFecha;
 
   function exportarReporte() {
     if (!reporte || !sesion) return;
+    setExportMessage("");
+    setExportError("");
 
     const nombreSeguro = reporte.nombre.replace(
       /[\r\n]/g,
@@ -105,17 +122,23 @@ export default function Reports() {
       type: "text/plain;charset=utf-8",
     });
 
-    const url = URL.createObjectURL(blob);
-    const enlace = document.createElement("a");
-
-    enlace.href = url;
-    enlace.download = "solanumia-reporte-demo.txt";
-
-    document.body.appendChild(enlace);
-    enlace.click();
-    enlace.remove();
-
-    URL.revokeObjectURL(url);
+    try {
+      const url = URL.createObjectURL(blob);
+      const enlace = document.createElement("a");
+      try {
+        enlace.href = url;
+        enlace.download = "solanumia-reporte-demo.txt";
+        document.body.appendChild(enlace);
+        enlace.click();
+        setExportMessage("Se preparó el reporte TXT. Revisa las descargas de tu navegador.");
+      } finally {
+        enlace.remove();
+        // Let the browser start reading the file before releasing its URL.
+        setTimeout(() => URL.revokeObjectURL(url), 0);
+      }
+    } catch {
+      setExportError("No se pudo preparar el reporte. Intenta exportarlo de nuevo.");
+    }
   }
 
   const tarjetas = [
@@ -143,7 +166,8 @@ export default function Reports() {
   ];
 
   return (
-    <section className="space-y-6">
+    <Dialog.Root open={showDetails} onOpenChange={setShowDetails}>
+    <section className="min-w-0 space-y-6">
       {/* Encabezado */}
       <div>
         <h1 className="text-2xl font-bold text-gray-800">
@@ -176,7 +200,7 @@ export default function Reports() {
           return (
             <div
               key={tarjeta.titulo}
-              className="rounded-xl border border-gray-200 bg-white p-6"
+              className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6"
             >
               <div
                 className={`mb-3 flex h-11 w-11 items-center justify-center rounded-lg ${tarjeta.fondo}`}
@@ -199,7 +223,7 @@ export default function Reports() {
       </div>
 
       {/* Filtros */}
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
+      {reporte && <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
         <h2 className="mb-4 text-lg font-semibold text-gray-800">
           Buscar y filtrar reportes
         </h2>
@@ -218,6 +242,7 @@ export default function Reports() {
 
               <input
                 id="buscar-reporte"
+                ref={searchRef}
                 type="search"
                 value={searchTerm}
                 onChange={(event) =>
@@ -265,6 +290,9 @@ export default function Reports() {
                 id="fecha-desde"
                 type="date"
                 value={startDate}
+                max={endDate || undefined}
+                aria-invalid={invalidDates}
+                aria-describedby={invalidDates ? "error-fechas" : undefined}
                 onChange={(event) =>
                   setStartDate(event.target.value)
                 }
@@ -288,6 +316,9 @@ export default function Reports() {
                 id="fecha-hasta"
                 type="date"
                 value={endDate}
+                min={startDate || undefined}
+                aria-invalid={invalidDates}
+                aria-describedby={invalidDates ? "error-fechas" : undefined}
                 onChange={(event) =>
                   setEndDate(event.target.value)
                 }
@@ -297,15 +328,28 @@ export default function Reports() {
           </div>
         </div>
 
-        <p className="mt-4 flex items-center gap-2 text-sm text-gray-600">
-          <Filter className="h-4 w-4" />
-          {mostrarReporte ? 1 : 0} reporte(s) encontrado(s)
+        {invalidDates && (
+          <p id="error-fechas" role="alert" className="mt-4 text-sm text-red-700">
+            La fecha «Desde» debe ser anterior o igual a la fecha «Hasta».
+          </p>
+        )}
+        <p role="status" aria-atomic="true" className="mt-4 flex items-center gap-2 text-sm text-gray-600">
+          <Filter aria-hidden="true" className="h-4 w-4 shrink-0" />
+          {invalidDates ? "Revisa el intervalo de fechas." : mostrarReporte ? "1 reporte encontrado" : "0 reportes encontrados"}
         </p>
-      </div>
+        {hasFilters && (
+          <button type="button" onClick={limpiarFiltros} className="mt-3 min-h-11 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-[#2E7D32] hover:bg-gray-50">
+            Limpiar filtros
+          </button>
+        )}
+      </div>}
+
+      <p role="status" aria-atomic="true" className={exportMessage ? "text-sm text-green-800" : "sr-only"}>{exportMessage}</p>
+      {exportError && <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">{exportError}</p>}
 
       {/* Registro disponible */}
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-        <div className="border-b border-gray-200 p-6">
+        <div className="border-b border-gray-200 p-4 sm:p-6">
           <h2 className="text-lg font-semibold text-gray-800">
             Registro de análisis
           </h2>
@@ -316,8 +360,8 @@ export default function Reports() {
         </div>
 
         {mostrarReporte && reporte ? (
-          <div className="flex flex-col justify-between gap-4 p-6 lg:flex-row lg:items-center">
-            <div className="flex min-w-0 items-start gap-4">
+          <div className="flex flex-col justify-between gap-4 p-4 sm:p-6 lg:flex-row lg:items-center">
+            <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-green-100">
                 <FileText className="h-6 w-6 text-[#2E7D32]" />
               </div>
@@ -343,20 +387,19 @@ export default function Reports() {
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-3">
-              <button
+            <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Dialog.Trigger asChild><button
                 type="button"
-                onClick={() => setShowDetails(true)}
-                className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50"
               >
                 <Eye className="h-4 w-4" />
                 Ver detalles
-              </button>
+              </button></Dialog.Trigger>
 
               <button
                 type="button"
                 onClick={exportarReporte}
-                className="flex items-center gap-2 rounded-lg bg-[#1976D2] px-4 py-2 text-sm font-medium text-white hover:bg-[#1565C0]"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#1976D2] px-4 py-2 text-sm font-medium text-white hover:bg-[#1565C0]"
               >
                 <Download className="h-4 w-4" />
                 Exportar TXT
@@ -364,7 +407,7 @@ export default function Reports() {
             </div>
           </div>
         ) : (
-          <div className="p-10 text-center">
+          <div className="p-5 text-center sm:p-10">
             <FileSearch className="mx-auto mb-3 h-12 w-12 text-gray-400" />
 
             <h3 className="font-semibold text-gray-800">
@@ -376,7 +419,7 @@ export default function Reports() {
             <p className="mt-2 text-sm text-gray-600">
               {reporte
                 ? "Modifica los filtros para consultar el registro disponible."
-                : "Realiza una demostración para generar un registro temporal."}
+                : "Realiza una demostración para generar un registro temporal. Los reportes se eliminan al recargar o cerrar esta pestaña."}
             </p>
 
             {!reporte && (
@@ -392,39 +435,32 @@ export default function Reports() {
       </div>
 
       {/* Modal de detalles */}
-      {showDetails && reporte && (
-        <div
-          role="presentation"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="titulo-detalles-reporte"
-            className="w-full max-w-lg rounded-xl border border-gray-200 bg-white p-6 shadow-xl"
+      {reporte && (
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40" />
+          <Dialog.Content
+            className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 shadow-xl sm:p-6"
           >
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
-                <h2
-                  id="titulo-detalles-reporte"
+                <Dialog.Title
                   className="text-lg font-semibold text-gray-800"
                 >
                   Detalles de la demostración
-                </h2>
+                </Dialog.Title>
 
                 <p className="mt-1 text-sm text-gray-600">
                   {reporte.fechaCompleta}
                 </p>
               </div>
 
-              <button
+              <Dialog.Close asChild><button
                 type="button"
-                onClick={() => setShowDetails(false)}
                 aria-label="Cerrar detalles"
-                className="text-gray-500 hover:text-gray-800"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100"
               >
                 <X className="h-5 w-5" />
-              </button>
+              </button></Dialog.Close>
             </div>
 
             <div className="space-y-4 text-sm">
@@ -444,22 +480,22 @@ export default function Reports() {
                 <strong>Diagnóstico:</strong> No disponible
               </p>
 
-              <div className="rounded-lg bg-amber-50 p-4 text-amber-900">
+              <Dialog.Description className="rounded-lg bg-amber-50 p-4 text-amber-900">
                 La fotografía no ha sido evaluada por
                 inteligencia artificial.
-              </div>
+              </Dialog.Description>
             </div>
 
-            <button
+            <Dialog.Close asChild><button
               type="button"
-              onClick={() => setShowDetails(false)}
               className="mt-6 w-full rounded-lg bg-[#2E7D32] px-5 py-3 font-medium text-white hover:bg-[#256628]"
             >
               Cerrar
-            </button>
-          </div>
-        </div>
+            </button></Dialog.Close>
+          </Dialog.Content>
+        </Dialog.Portal>
       )}
     </section>
+    </Dialog.Root>
   );
 }

@@ -57,7 +57,7 @@ export default function UserProfile() {
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
         <div className="h-32 bg-gradient-to-r from-[#2E7D32] to-[#1976D2]" />
 
-        <div className="px-6 pb-8 sm:px-8">
+        <div className="px-4 pb-6 sm:px-8 sm:pb-8">
           <div className="-mt-12 mb-6 flex flex-wrap items-end gap-5">
             <div className="flex h-24 w-24 items-center justify-center rounded-xl border-4 border-white bg-green-100 shadow-md">
               <User className="h-12 w-12 text-[#2E7D32]" />
@@ -126,7 +126,7 @@ export default function UserProfile() {
           return (
             <div
               key={stat.label}
-              className="rounded-xl border border-gray-200 bg-white p-6"
+              className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6"
             >
               <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-green-100">
                 <Icon className="h-5 w-5 text-[#2E7D32]" />
@@ -146,39 +146,39 @@ export default function UserProfile() {
 
       {/* Última actividad */}
       <div className="rounded-xl border border-gray-200 bg-white">
-        <div className="border-b border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-800">
+        <div className="border-b border-gray-200 p-4 sm:p-6">
+          <h2 className="text-lg font-semibold text-gray-800">
             Mi actividad
-          </h3>
+          </h2>
 
           <p className="mt-1 text-sm text-gray-600">
             Información temporal de esta demostración.
           </p>
         </div>
 
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           {sesion ? (
             <div className="rounded-xl border border-green-100 bg-green-50/50 p-5">
               <div className="flex items-start gap-3">
                 <CircleCheck className="h-6 w-6 shrink-0 text-green-700" />
 
                 <div className="min-w-0 flex-1">
-                  <h4 className="font-semibold text-gray-800">
+                  <h3 className="font-semibold text-gray-800">
                     Última demostración completada
-                  </h4>
+                  </h3>
 
                   <p className="mt-2 break-all text-sm text-gray-600">
                     {sesion.archivo.name}
                   </p>
 
-                  <p className="mt-3 flex items-center gap-2 text-sm text-gray-500">
-                    <CalendarClock className="h-4 w-4" />
-                    {fecha}
+                  <p className="mt-3 flex items-start gap-2 text-sm text-gray-600">
+                    <CalendarClock aria-hidden="true" className="h-4 w-4 shrink-0" />
+                    <time dateTime={sesion.resultado.fecha} className="min-w-0">{fecha}</time>
                   </p>
 
                   <Link
                     to="/dashboard/risks"
-                    className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#2E7D32] hover:underline"
+                    className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#2E7D32] hover:underline"
                   >
                     Ver resultado
                     <ArrowRight className="h-4 w-4" />
@@ -187,16 +187,17 @@ export default function UserProfile() {
               </div>
             </div>
           ) : (
-            <div className="rounded-xl bg-gray-50 p-8 text-center">
+            <div className="rounded-xl bg-gray-50 p-4 text-center sm:p-8">
               <FileImage className="mx-auto mb-3 h-10 w-10 text-gray-400" />
 
-              <h4 className="font-semibold text-gray-800">
+              <h3 className="font-semibold text-gray-800">
                 Sin actividad disponible
-              </h4>
+              </h3>
 
               <p className="mt-2 text-sm text-gray-600">
-                Todavía no realizaste una demostración
-                en esta sesión.
+                No hay una demostración guardada en esta sesión.
+                Selecciona una fotografía para comenzar. Los datos temporales
+                se eliminan al recargar o cerrar esta pestaña.
               </p>
 
               <Link
@@ -212,20 +213,20 @@ export default function UserProfile() {
       </div>
 
       {/* Información del sistema */}
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-blue-700" />
 
           <div>
-            <h3 className="font-semibold text-gray-800">
+            <h2 className="font-semibold text-gray-800">
               Privacidad y funcionamiento
-            </h3>
+            </h2>
 
             <p className="mt-2 text-sm leading-6 text-gray-600">
               SolanumIA todavía no tiene cuentas de usuario
               ni almacena un historial permanente de análisis.
               La última fotografía y su resultado de demostración
-              se mantienen temporalmente en memoria.
+              se mantienen temporalmente en la memoria del navegador.
             </p>
 
             <p className="mt-2 text-sm text-gray-600">

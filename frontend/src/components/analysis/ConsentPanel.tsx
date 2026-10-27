@@ -41,9 +41,9 @@ export function ConsentPanel({ onDone }: ConsentPanelProps) {
             </h2>
 
             <p className="text-muted-foreground">
-                SolanumIA utiliza la fotografía seleccionada
-                únicamente para demostrar el funcionamiento
-                del análisis de hojas de tomate.
+                SolanumIA permite probar una demostración local
+                o enviar una fotografía al servidor de SolanumIA
+                para comprobar su recepción.
             </p>
 
             <div className="space-y-3 rounded-xl border border-border bg-muted/40 p-4">
@@ -52,9 +52,20 @@ export function ConsentPanel({ onDone }: ConsentPanelProps) {
                 </p>
 
                 <p className="text-sm text-muted-foreground">
+                    Seleccionar una fotografía o pulsar
+                    «Probar análisis (demo)» no la envía al servidor.
                     La fotografía y el resultado de demostración
-                    se mantienen temporalmente en memoria
-                    mientras utiliza la aplicación.
+                    se mantienen temporalmente en la memoria del navegador.
+                </p>
+
+                <p className="text-sm text-muted-foreground">
+                    Al pulsar «Probar conexión con API», se envía
+                    el archivo original de la fotografía, junto con
+                    su nombre y tipo, al servidor de SolanumIA.
+                    El servidor lo procesa temporalmente para validar
+                    su formato, tamaño y contenido. Actualmente no
+                    genera un diagnóstico ni utiliza la fotografía
+                    para entrenar modelos.
                 </p>
 
                 <p className="text-sm text-muted-foreground">
@@ -64,7 +75,14 @@ export function ConsentPanel({ onDone }: ConsentPanelProps) {
 
                 <p className="text-sm text-muted-foreground">
                     Puede eliminar el resultado y la fotografía
-                    temporal desde Configuración.
+                    temporal del navegador desde Configuración.
+                    Cancelar el envío o eliminar los datos locales
+                    no revierte una transferencia ya realizada al servidor.
+                </p>
+
+                <p className="text-sm text-muted-foreground">
+                    Evite incluir personas, documentos u otros datos
+                    personales en la fotografía o en el nombre del archivo.
                 </p>
             </div>
 
@@ -88,6 +106,7 @@ export function ConsentPanel({ onDone }: ConsentPanelProps) {
             </Btn>
 
             <p className="text-xs text-muted-foreground">
+                Confirmar este aviso no envía fotografías.
                 Se registrará únicamente que respondió
                 este aviso de privacidad en el navegador.
                 Si se incorporan funciones de almacenamiento,

@@ -17,18 +17,20 @@ import { sesionAnalisis } from "../../services/analysisSession";
 export default function Results() {
   const [sesion] = useState(() => sesionAnalisis.obtener());
   const [imagenUrl, setImagenUrl] = useState<string | null>(null);
+  const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
     if (!sesion?.archivo) {
       return;
     }
 
-    const url = URL.createObjectURL(sesion.archivo);
-    setImagenUrl(url);
-
-    return () => {
-      URL.revokeObjectURL(url);
-    };
+    try {
+      const url = URL.createObjectURL(sesion.archivo);
+      setImagenUrl(url);
+      return () => URL.revokeObjectURL(url);
+    } catch {
+      setImageError(true);
+    }
   }, [sesion]);
 
   // No existe un resultado disponible en la sesión.
@@ -44,7 +46,7 @@ export default function Results() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-10 text-center">
+        <div className="rounded-xl border border-gray-200 bg-white p-5 text-center sm:p-10">
           <FileSearch className="mx-auto mb-4 h-12 w-12 text-gray-400" />
 
           <h2 className="text-xl font-semibold text-gray-800">
@@ -53,7 +55,8 @@ export default function Results() {
 
           <p className="mt-2 text-gray-600">
             Primero selecciona una fotografía para realizar
-            una demostración del análisis.
+            una demostración del análisis. Si ya hiciste una,
+            sus datos temporales se eliminan al recargar o cerrar esta pestaña.
           </p>
 
           <Link
@@ -107,7 +110,7 @@ export default function Results() {
 
       {/* Tarjetas informativas con el diseño de Hilary */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rounded-xl border border-gray-200 bg-white p-6">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
           <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-green-100">
             <CircleCheck className="h-6 w-6 text-green-700" />
           </div>
@@ -121,7 +124,7 @@ export default function Results() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-6">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
           <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100">
             <FileImage className="h-6 w-6 text-blue-700" />
           </div>
@@ -135,7 +138,7 @@ export default function Results() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-6">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
           <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-amber-100">
             <ShieldCheck className="h-6 w-6 text-amber-700" />
           </div>
@@ -152,21 +155,27 @@ export default function Results() {
 
       {/* Fotografía e información del análisis */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-gray-200 bg-white p-6">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
           <div className="mb-4 flex items-center gap-3">
             <ImageIcon className="h-6 w-6 text-[#2E7D32]" />
 
             <h2 className="text-lg font-semibold text-gray-800">
-              Fotografía analizada
+              Fotografía de la demostración
             </h2>
           </div>
 
-          {imagenUrl && (
+          {imageError ? (
+            <p role="status" className="rounded-lg bg-gray-50 p-4 text-sm text-gray-700">
+              No se pudo mostrar la fotografía. La información de la demostración
+              sigue disponible. Puedes seleccionar otra hoja para volver a probar.
+            </p>
+          ) : imagenUrl && (
             <div className="overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
               <img
                 src={imagenUrl}
                 alt="Fotografía utilizada en la demostración"
-                className="h-[320px] w-full object-contain"
+                className="h-56 w-full object-contain sm:h-80"
+                onError={() => setImageError(true)}
               />
             </div>
           )}
@@ -176,7 +185,7 @@ export default function Results() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-6">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
           <div className="mb-5 flex items-center gap-3">
             <FileSearch className="h-6 w-6 text-[#2E7D32]" />
 
@@ -211,9 +220,9 @@ export default function Results() {
                 Fecha de la demostración
               </p>
 
-              <p className="mt-1 flex items-center gap-2 font-medium text-gray-800">
-                <CalendarClock className="h-5 w-5 text-gray-500" />
-                {fecha}
+              <p className="mt-1 flex items-start gap-2 font-medium text-gray-800">
+                <CalendarClock aria-hidden="true" className="h-5 w-5 shrink-0 text-gray-500" />
+                <time dateTime={resultado.fecha} className="min-w-0">{fecha}</time>
               </p>
             </div>
           </div>
