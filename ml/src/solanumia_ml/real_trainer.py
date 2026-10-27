@@ -1,10 +1,13 @@
-"""Preparatory CPU training machinery; real execution is deliberately disabled.
+"""CPU training primitives; the validated-model entry remains blocked.
 
-The private executor is a technical primitive, not an authorization boundary.
-Only the public entry point is intended for real selections and it always blocks.
+The separate local academic script checks the fixed selection before using these
+primitives. It does not approve a model or satisfy B3C.
 """
 from __future__ import annotations
 
+import csv
+import hashlib
+import io
 import json
 import math
 from dataclasses import asdict, dataclass, replace
@@ -12,8 +15,16 @@ from pathlib import Path
 
 from .exceptions import ExperimentalStepPending
 from .experiment import ExperimentConfig, first_experiment_config
-from .image_batches import _synthetic_batches, inspect_candidate_batches
+from .image_batches import (
+    _synthetic_batches,
+    inspect_candidate_batches,
+    inspect_candidate_manifest,
+    verify_candidate_content,
+)
 from .preliminary import compile_preliminary_model
+from .preparation import _verified_inventory
+from .reduced_candidates import reduce_candidates
+from .splitting import prepare_grouped_records
 
 
 @dataclass(frozen=True)
@@ -62,7 +73,40 @@ def _execute_batches(config: ExperimentConfig, options: TrainingOptions, referen
     return _train_batches(config, options, lambda: _synthetic_batches(references, options.batch_size), output_dir)
 
 
-def _execute_candidate_batches(config, options, manifest, output_dir):
+def _prepare_reduced_candidate_execution(payload, expected_sha256, roots, manifests, original_rows,
+                                         grouped_records, edges, relations, excluded_groups):
+    """Validate the reduced proposal and its bytes; never authorize execution."""
+    if hashlib.sha256(payload).hexdigest() != expected_sha256:
+        raise ValueError("Candidate manifest fingerprint mismatch")
+    config = first_experiment_config()
+    inventory = _verified_inventory(manifests, dict(config.manifest_sha256), config)
+    labels = {(r.source_id, r.original_label): f"original:{r.source_id}:{r.original_label}"
+              for r in inventory}
+    verified_groups = prepare_grouped_records(inventory, labels)
+    if {r.key: r for r in grouped_records} != {r.key: r for r in verified_groups}:
+        raise ValueError("Groups differ from the frozen inventory")
+    expected = reduce_candidates(original_rows, verified_groups, edges, relations, excluded_groups)
+    actual = tuple(csv.DictReader(io.StringIO(payload.decode("utf-8-sig"), newline="")))
+    if actual != expected:
+        raise ValueError("Reduced manifest differs from the reviewed candidate proposal")
+    manifest = inspect_candidate_manifest(payload, roots)
+    verify_candidate_content(manifest, inventory)
+    return manifest, inventory
+
+
+def _orchestrate_reduced_candidate_test(payload, expected_sha256, roots, manifests, original_rows,
+                                        grouped_records, edges, relations, excluded_groups, output_dir,
+                                        *, options=None):
+    """Internal technical integration primitive; not an authorization boundary."""
+    manifest, inventory = _prepare_reduced_candidate_execution(
+        payload, expected_sha256, roots, manifests, original_rows, grouped_records,
+        edges, relations, excluded_groups,
+    )
+    return _execute_candidate_batches(first_experiment_config(), options or TrainingOptions(1, 4), manifest,
+                                      output_dir, inventory=inventory)
+
+
+def _execute_candidate_batches(config, options, manifest, output_dir, *, inventory=None, experiment_metadata=None):
     """Exercise the candidate adapter in synthetic tests; does not authorize real data."""
     options.validate()
     records = tuple(row for row in manifest.records if row.partition == "desarrollo")
@@ -71,12 +115,16 @@ def _execute_candidate_batches(config, options, manifest, output_dir):
     if {row.class_index for row in records} != set(range(18)):
         raise ValueError("All 18 original classes must be represented")
     def batches():
-        for pixels, labels, _ in inspect_candidate_batches(manifest, "desarrollo", batch_size=options.batch_size):
+        kwargs = {} if inventory is None else {"inventory": inventory}
+        for pixels, labels, _ in inspect_candidate_batches(
+                manifest, "desarrollo", batch_size=options.batch_size, **kwargs):
             yield pixels, labels
-    return _train_batches(config, options, batches, output_dir)
+    if experiment_metadata is None:
+        return _train_batches(config, options, batches, output_dir)
+    return _train_batches(config, options, batches, output_dir, experiment_metadata=experiment_metadata)
 
 
-def _train_batches(config, options, batches, output_dir):
+def _train_batches(config, options, batches, output_dir, *, experiment_metadata=None):
     options.validate()
     config.validate()
     if (config.classes != first_experiment_config().classes
@@ -86,6 +134,9 @@ def _train_batches(config, options, batches, output_dir):
     output_dir = Path(output_dir)
     # An exclusive directory prevents overwriting earlier experiment artifacts.
     output_dir.mkdir(parents=False, exist_ok=False)
+    import platform
+    import time
+
     import tensorflow as tf
 
     configured = replace(config, epochs=options.epochs, batch_size=options.batch_size)
@@ -94,6 +145,7 @@ def _train_batches(config, options, batches, output_dir):
         with tf.device("/CPU:0"):
             model = compile_preliminary_model(configured)
             history = []
+            started = time.monotonic()
             for epoch in range(options.epochs):
                 total_loss = total_correct = count = 0
                 for pixels, labels in batches():
@@ -119,6 +171,12 @@ def _train_batches(config, options, batches, output_dir):
             metadata = {"classification": "synthetic_technical_test_only", "config": asdict(configured),
                         "tensorflow_version": tf.__version__, "metrics": history,
                         "evaluation": "training batches only; no independent evaluation"}
+            if experiment_metadata is not None:
+                metadata.update(experiment_metadata)
+                metadata.update({"classification": "EXPERIMENTAL_NO_VALIDADO",
+                                 "python_version": platform.python_version(),
+                                 "keras_version": tf.keras.__version__,
+                                 "training_seconds": time.monotonic() - started})
             (output_dir / "metadata.json").write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8")
             return metadata
     finally:

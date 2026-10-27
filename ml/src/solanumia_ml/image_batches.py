@@ -125,7 +125,8 @@ def inspect_candidate_manifest(payload: bytes, roots: Mapping[str, Path]) -> Can
     return CandidateManifest(hashlib.sha256(payload).hexdigest(), versions.pop(), tuple(records))
 
 
-def inspect_candidate_batches(manifest: CandidateManifest, partition: str, *, batch_size: int = 4):
+def inspect_candidate_batches(manifest: CandidateManifest, partition: str, *, batch_size: int = 4,
+                              inventory: tuple[ManifestRecord, ...] | None = None):
     """Decode one partition for inspection; raw RGB is preprocessed by the model."""
     import numpy as np
     from PIL import Image, UnidentifiedImageError
@@ -135,12 +136,25 @@ def inspect_candidate_batches(manifest: CandidateManifest, partition: str, *, ba
     if type(batch_size) is not int or not 1 <= batch_size <= 16:
         raise ValueError("Batch size must be between 1 and 16")
     records = tuple(row for row in manifest.records if row.partition == partition)
+    hashes = None
+    if inventory is not None:
+        hashes = {(row.source_id, row.image_path): row.sha256 for row in inventory}
+        if len(hashes) != len(inventory):
+            raise ValueError("Duplicate inventory identity")
     for start in range(0, len(records), batch_size):
         batch = records[start:start + batch_size]
         pixels = []
         for row in batch:
             try:
-                with Image.open(row.path) as image:
+                if hashes is None:
+                    source = row.path
+                else:
+                    content = row.path.read_bytes()
+                    expected = hashes.get((row.source_id, row.relative_path))
+                    if not expected or hashlib.sha256(content).hexdigest() != expected:
+                        raise ValueError(f"Image content differs from inventory: {row.image_id}")
+                    source = io.BytesIO(content)
+                with Image.open(source) as image:
                     if image.format not in {"JPEG", "PNG"}:
                         raise ValueError("Only JPEG and PNG are supported")
                     image.load()

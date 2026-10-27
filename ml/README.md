@@ -1,12 +1,20 @@
 # Paquete de Machine Learning
 
+## Alcance del entrenamiento académico
+
+Por decisión expresa del responsable, `EXPERIMENTO_ACADEMICO` permite una ejecución local preliminar de la selección fija 485/74 tras sus comprobaciones técnicas, sin exigir las seis puertas B3C de un modelo validado. `NO_AUTORIZADO` sigue indicando que las fotografías no están aprobadas para un modelo validado. Solo desarrollo se usa para aprender; evaluación y test quedan fuera. Los artefactos se guardan en `model_artifacts/` como `EXPERIMENTAL_NO_VALIDADO`, sin habilitar API ni diagnóstico. Esta decisión interna no acredita licencias de terceros ni independencia científica. `MODELO_VALIDADO` conserva sus seis puertas B3C y aprobaciones; `train_real_selection` sigue bloqueado.
+
+Desde `ml`, con el entorno existente: `$env:PYTHONPATH='src'; .\.venv\Scripts\python.exe scripts/train_academic_experiment.py`. El script verifica la huella fija de la selección, inventarios, componentes, exclusiones y bytes, y no sobrescribe ejecuciones anteriores.
+
+La telemetría está desactivada por defecto: así el entrenamiento no realiza consultas HTTP ni requiere el visualizador privado. Para la experiencia local V5.5 se activa con `--live`; para otro receptor compatible se usa `--telemetry-endpoint URL`. Ambos publican el mismo evento agregado V5.5, incluidas las activaciones muestreadas, sin rutas, píxeles ni pesos.
+
 Este paquete separa la investigación reproducible de la API. Sus módulos no descargan datasets, no cargan pesos desde internet y no entrenan por efecto de importación.
 
 ## Inspección técnica de candidatos
 
 `inspect_candidate_manifest` en `solanumia_ml.image_batches` recibe el CSV en bytes y las raíces locales por fuente. Conserva el SHA-256 del CSV, la versión, los identificadores, etiquetas y componentes; valida rutas y asigna los índices originales. `inspect_candidate_batches` decodifica JPEG/PNG de una sola partición en lotes RGB de 224 × 224, con sus registros de trazabilidad. Sus píxeles permanecen en 0–255: la capa interna de MobileNetV2 aplica `preprocess_input` una sola vez. Es una inspección técnica, no una autorización ni una demostración de independencia.
 
-Una futura entrada de entrenamiento deberá verificar una selección aprobada contra los inventarios, las seis puertas B3C y las decisiones de grupos, reservas y cuarentenas, y vincular esa evidencia y el SHA-256 a la ejecución antes de consumir lotes de desarrollo. Este adaptador no realiza esa autorización; `train_real_selection` y `prepare_image_batches` siguen bloqueados para cualquier entrada, incluidos manifiestos `NO_AUTORIZADO`. La evaluación provisional debe permanecer separada.
+Una entrada para modelo validado deberá verificar una selección aprobada contra los inventarios, las seis puertas B3C y las decisiones de grupos, reservas y cuarentenas. `train_real_selection` y `prepare_image_batches` siguen bloqueados; la modalidad académica separada se describe arriba. La evaluación provisional debe permanecer separada.
 
 ## Inspección B3A
 
