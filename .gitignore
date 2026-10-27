@@ -27,6 +27,8 @@ coverage/
 *.tsbuildinfo
 
 # Data, notebooks and model artifacts (keep documentation/manifests tracked)
+/fotografias-locales/
+/resultado-local.json
 data/raw/
 data/interim/
 data/processed/
@@ -61,3 +63,29 @@ logs/
 Thumbs.db
 .idea/
 .vscode/
+
+# Visualizador neuronal privado
+/visualizador-neuronal/
+
+# Informes locales con identificadores, hashes o resultados no autorizados
+/reports/ampliacion-segura-quinto-experimento.md
+/reports/analisis-tercer-modelo.md
+/reports/candidatos-ampliacion-quinto-excluidos.csv
+/reports/candidatos-ampliacion-quinto-metadata.json
+/reports/candidatos-ampliacion-quinto-no-autorizados.csv
+/reports/candidatos-reducidos-485-74-no-autorizados.csv
+/reports/candidatos-septimo-aceptados-no-autorizados.csv
+/reports/candidatos-septimo-metadata.json
+/reports/candidatos-septimo-rechazados-no-autorizados.csv
+/reports/comparacion-tercer-cuarto-modelo.md
+/reports/errores-tercer-modelo.csv
+/reports/fase-ml-ampliacion-y-pruebas.md
+/reports/manifiesto-septimo-4500-no-autorizado.csv
+/reports/propuesta-imagenes-no-autorizada.md
+/reports/propuesta-septimo-entrenamiento-4500.md
+/reports/revision-componentes-503-88.md
+
+/visualizador-neuronal/public/entrenamiento.json
+/visualizador-neuronal/public/v54-entrenamiento.json
+/visualizador-neuronal/public/v55-entrenamiento.json
+/visualizador-neuronal/public/*.tmp
