@@ -25,6 +25,7 @@ from app.schemas.diagnosis import (
     AnalysisRequest,
     AnalysisResponse,
     CatalogReference,
+    ClassProbability,
     ConfidenceObservation,
     DetectorResult,
     InconclusiveResult,
@@ -231,6 +232,7 @@ CONTRACT_MODELS: tuple[type[BaseModel], ...] = (
     PhotoMetadata,
     ModelIdentity,
     CatalogReference,
+    ClassProbability,
     ConfidenceObservation,
     PreliminaryFinding,
     PreliminaryResult,
@@ -281,14 +283,12 @@ def install_openapi_contracts(app: FastAPI, api_prefix: str) -> None:
         )
         _add_models(schema, CONTRACT_MODELS)
         planned = _planned_paths(api_prefix)
-        # This route never returns a successful analysis in the current phase.
-        schema["paths"][f"{api_prefix}/diagnoses"]["post"]["responses"].pop("200", None)
         schema["paths"].update(planned)
         schema["tags"] = [
             {"name": "health", "description": "Operaciones activas de disponibilidad."},
             {
                 "name": "analysis",
-                "description": "Validacion de imagen; analisis aun no disponible.",
+                "description": "Inferencia local experimental; no es un diagnóstico validado.",
             },
             {"name": "catalog", "description": "Contrato futuro de taxonomia revisada."},
             {"name": "authorization", "description": "Contratos futuros de cuenta y acceso."},

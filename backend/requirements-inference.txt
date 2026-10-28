@@ -1,0 +1,4 @@
+# Optional local runtime for backend/app/ml/experimental_inference.py.
+# Install only in the isolated inference environment, never as a base API dependency.
+tensorflow==2.21.0
+keras==3.15.1

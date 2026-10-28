@@ -19,8 +19,8 @@ def test_planned_operations_and_unavailable_analysis_are_documented() -> None:
         "active_paths": ["/api/v1/health", "/api/v1/diagnoses"],
         "planned_operations_are_not_registered": True,
     }
-    assert analysis_operation["x-solanumia-implementation-status"] == "validation_only"
-    assert "200" not in analysis_operation["responses"]
+    assert analysis_operation["x-solanumia-implementation-status"] == "experimental_local_only"
+    assert "200" in analysis_operation["responses"]
     assert {"400", "413", "415", "422", "500", "503"} <= analysis_operation["responses"].keys()
     assert "multipart/form-data" in analysis_operation["requestBody"]["content"]
     body_ref = analysis_operation["requestBody"]["content"]["multipart/form-data"]["schema"]["$ref"]

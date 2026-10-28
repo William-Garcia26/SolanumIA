@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 from urllib.parse import urlparse
 
@@ -21,6 +22,14 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
     database_url: str | None = None
     image_max_bytes: int = Field(default=10 * 1024 * 1024, ge=1, le=50 * 1024 * 1024)
+    image_max_pixels: int = Field(default=20_000_000, ge=1, le=100_000_000)
+    image_max_dimension: int = Field(default=20_000, ge=32, le=50_000)
+    # Kept unset by default so TensorFlow stays optional for the base API.
+    experimental_model_path: Path | None = None
+    experimental_model_sha256: str = (
+        "6563b538f0e6515b7cbd1b1c134b26be942a275cbae28159e2d55a96b65301d0"
+    )
+    experimental_low_confidence_threshold: float = Field(default=0.70, ge=0.0, le=1.0)
 
     @field_validator("cors_origins", mode="before")
     @classmethod

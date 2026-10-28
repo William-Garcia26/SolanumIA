@@ -6,6 +6,7 @@ from PIL import Image
 
 from app.core.config import get_settings
 from app.main import create_app
+from app.ml.ports import InferencePrediction
 
 
 def image_bytes(fmt="PNG", mode="RGB", size=(32, 32)):
@@ -19,8 +20,10 @@ def image_bytes(fmt="PNG", mode="RGB", size=(32, 32)):
     "name,mime,fmt,mode",
     [
         ("photo.jpg", "image/jpeg", "JPEG", "RGB"),
+        ("photo.jpg", "image/jpeg", "JPEG", "L"),
         ("photo.png", "image/png", "PNG", "RGB"),
         ("photo.png", "image/png", "PNG", "RGBA"),
+        ("photo.webp", "image/webp", "WEBP", "RGBA"),
     ],
 )
 def test_valid_images_fail_closed(name, mime, fmt, mode, tmp_path, monkeypatch):
@@ -35,6 +38,59 @@ def test_valid_images_fail_closed(name, mime, fmt, mode, tmp_path, monkeypatch):
     assert list(tmp_path.iterdir()) == []
 
 
+def test_valid_image_returns_experimental_probabilities_without_persistence(tmp_path, monkeypatch):
+    from app.api.v1.routes import diagnoses
+
+    class StubInference:
+        def predict(self, _data):
+            return tuple(
+                InferencePrediction(
+                    "source",
+                    "Pottassium Deficiency" if index == 0 else f"label-{index}",
+                    0.5 if index == 0 else 0.5 / 17,
+                )
+                for index in range(18)
+            )
+
+    diagnoses.get_inference_service.cache_clear()
+    monkeypatch.setattr(diagnoses, "get_inference_service", lambda: StubInference())
+    monkeypatch.chdir(tmp_path)
+    response = TestClient(create_app()).post(
+        "/api/v1/diagnoses", files={"image": ("leaf.png", image_bytes(), "image/png")}
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["model"]["classification"] == "EXPERIMENTAL_NO_VALIDADO"
+    assert len(payload["result"]["probabilities"]) == 18
+    assert payload["result"]["findings"][0]["confidence"]["scale"] == "softmax_probability"
+    assert {"experimental_not_validated", "low_confidence", "insufficient_class_evidence"} <= {
+        item["code"] for item in payload["warnings"]
+    }
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_oriented_dimensions_are_reported_after_validation(monkeypatch):
+    from app.api.v1.routes import diagnoses
+
+    class StubInference:
+        def predict(self, _data):
+            return tuple(
+                InferencePrediction("source", f"label-{index}", 1 / 18) for index in range(18)
+            )
+
+    exif = Image.Exif()
+    exif[274] = 6  # Camera orientation: rotate 90 degrees clockwise.
+    stream = BytesIO()
+    Image.new("RGB", (40, 80), "green").save(stream, format="JPEG", exif=exif)
+    monkeypatch.setattr(diagnoses, "get_inference_service", lambda: StubInference())
+    response = TestClient(create_app()).post(
+        "/api/v1/diagnoses", files={"image": ("camera.jpg", stream.getvalue(), "image/jpeg")}
+    )
+    assert response.status_code == 200
+    assert response.json()["photo"]["width_px"] == 80
+    assert response.json()["photo"]["height_px"] == 40
+
+
 @pytest.mark.parametrize(
     "name,mime,data,status",
     [
@@ -43,6 +99,7 @@ def test_valid_images_fail_closed(name, mime, fmt, mode, tmp_path, monkeypatch):
         ("x.jpg", "image/png", image_bytes(), 415),
         ("x.png", "image/png", b"not an image", 400),
         ("x.png", "image/png", image_bytes()[:40], 400),
+        ("x.png", "image/png", image_bytes("JPEG"), 415),
         ("x.png", "image/png", image_bytes(size=(31, 32)), 400),
         ("x.jpg", "image/jpeg", image_bytes(), 415),
     ],
@@ -74,6 +131,15 @@ def test_dimensions_too_large():
     data = image_bytes(size=(20001, 32))
     response = TestClient(create_app()).post(
         "/api/v1/diagnoses", files={"image": ("x.png", data, "image/png")}
+    )
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "dimensions_too_large"
+
+
+def test_configured_pixel_limit_rejects_before_inference(monkeypatch):
+    monkeypatch.setattr(get_settings(), "image_max_pixels", 1_000)
+    response = TestClient(create_app()).post(
+        "/api/v1/diagnoses", files={"image": ("x.png", image_bytes(size=(32, 32)), "image/png")}
     )
     assert response.status_code == 400
     assert response.json()["error"]["code"] == "dimensions_too_large"

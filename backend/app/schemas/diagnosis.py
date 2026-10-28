@@ -52,6 +52,9 @@ class ModelIdentity(BaseModel):
 
     model_id: str = Field(description="Stable identifier of the evaluated model artifact.")
     model_version: str = Field(description="Version of the evaluated model artifact.")
+    classification: Literal["EXPERIMENTAL_NO_VALIDADO"] | None = Field(
+        default=None, description="Scientific status of the artifact when applicable."
+    )
 
 
 class DetectorOutcome(StrEnum):
@@ -132,6 +135,15 @@ class PreliminaryFinding(BaseModel):
         default=None,
         description="Present only when the evaluated model exposes a documented scale.",
     )
+    source_id: str | None = Field(default=None, description="Source namespace of the output label.")
+
+
+class ClassProbability(BaseModel):
+    """Traceable probability for one original model output."""
+
+    source_id: str
+    original_label: str
+    probability: float = Field(ge=0.0, le=1.0)
 
 
 class WarningOrLimitation(BaseModel):
@@ -147,6 +159,9 @@ class PreliminaryResult(BaseModel):
         description="Preliminary outputs; never a professional agronomic diagnosis."
     )
     limitations: list[WarningOrLimitation] = Field(default_factory=list)
+    probabilities: list[ClassProbability] = Field(
+        default_factory=list, description="All 18 softmax probabilities in artifact order."
+    )
 
 
 class InconclusiveResult(BaseModel):

@@ -7,6 +7,7 @@ from app.schemas.diagnosis import DetectorResult
 
 @dataclass(frozen=True)
 class InferencePrediction:
+    source_id: str
     original_label: str
     confidence: float
 
