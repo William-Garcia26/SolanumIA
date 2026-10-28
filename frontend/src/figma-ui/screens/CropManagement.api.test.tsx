@@ -81,7 +81,7 @@ describe("Analizar hoja: integración con API", () => {
         static createObjectURL() {
           return "blob:hoja-prueba";
         }
-        static revokeObjectURL() {}
+        static revokeObjectURL() { }
       },
     );
   });
@@ -112,7 +112,25 @@ describe("Analizar hoja: integración con API", () => {
   });
 
   it("envía la fotografía seleccionada al pulsar el botón API", async () => {
-    enviarMock.mockResolvedValue({});
+
+    enviarMock.mockResolvedValue({
+      analysis_id: "prueba-001",
+      photo: {
+        original_filename: "hoja-prueba.png",
+        content_type: "image/png",
+        size_bytes: 12288,
+        width_px: 500,
+        height_px: 500,
+        sha256: null,
+      },
+      model: null,
+      result: {
+        status: "inconclusive",
+        limitations: [],
+      },
+      warnings: [],
+    });
+
     mostrarPantalla();
     confirmarPrivacidad();
 
