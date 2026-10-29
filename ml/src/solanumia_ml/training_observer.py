@@ -33,6 +33,9 @@ class NullTrainingObserver:
     def activations(self, values, epoch, batch, seconds):
         return None
 
+    def checkpoint(self, name, completed_epoch, *, validated=True):
+        return None
+
 
 class TrainingObserver:
     # Windows may briefly deny replacement while a watcher (for example Vite or
@@ -42,16 +45,19 @@ class TrainingObserver:
     _REPLACE_DELAY_SECONDS: ClassVar[float] = 0.1
     _TRANSIENT_WINDOWS_ERRORS: ClassVar[frozenset[int]] = frozenset({5, 32, 33})
 
-    def __init__(self, path, epochs, batches, interval=2.0, source="academic"):
+    def __init__(self, path, epochs, batches, interval=2.0, source="academic", *, history=None,
+                 resumed_from_epoch=0, checkpoint=None):
         if source not in ("academic", "synthetic"):
             raise ValueError("Unknown training source")
         self.path = Path(path)
         self.interval = interval
         self.started = time.monotonic()
         self.last_write = 0.0
-        self.data = {"version": 1, "source": source, "state": "active", "epoch": 0, "epochs": epochs,
+        self.data = {"version": 1, "source": source, "state": "prepared", "epoch": 0, "epochs": epochs,
                      "batch": 0, "batches": batches, "loss": None, "accuracy": None,
-                     "elapsed_seconds": 0, "history": [], "activations": None}
+                     "elapsed_seconds": 0, "history": list(history or []), "activations": None,
+                     "resumed_from_epoch": resumed_from_epoch, "checkpoint": checkpoint,
+                     "learning_rate": None}
 
     def __enter__(self):
         self.write()
@@ -63,7 +69,7 @@ class TrainingObserver:
         return False
 
     def batch(self, epoch, batch, loss, accuracy):
-        self.data.update(epoch=epoch, batch=batch, loss=loss, accuracy=accuracy)
+        self.data.update(state="active", epoch=epoch, batch=batch, loss=loss, accuracy=accuracy)
         if time.monotonic() - self.last_write >= self.interval:
             self.write()
 
@@ -71,13 +77,20 @@ class TrainingObserver:
         entry = {"epoch": metrics["epoch"], "loss": metrics["loss"],
                  "accuracy": metrics["training_accuracy"]}
         # Only aggregate measurements are published: never image bytes, paths, or weights.
-        for key in ("validation_loss", "validation_accuracy", "validation_macro_f1"):
+        for key in ("validation_loss", "validation_accuracy", "validation_macro_f1", "validation_balanced_accuracy"):
             if key in metrics:
                 entry[key] = metrics[key]
+        if "learning_rate" in metrics:
+            self.data["learning_rate"] = metrics["learning_rate"]
         self.data["history"].append(entry)
         validation = {key: entry[key] for key in entry if key.startswith("validation_")}
         if validation:
             self.data["validation"] = validation
+        self.write()
+
+    def checkpoint(self, name, completed_epoch, *, validated=True):
+        """Publish only a logical checkpoint name, never a local path or model bytes."""
+        self.data["checkpoint"] = {"name": name, "completed_epoch": completed_epoch, "validated": validated}
         self.write()
 
     def activations(self, values, epoch, batch, seconds):
@@ -127,8 +140,8 @@ class HttpTrainingObserver(TrainingObserver):
     """Publish V5.5 aggregate telemetry to Vite without touching static files."""
     ENDPOINT = "http://127.0.0.1:5173/__solanumia/v55-telemetry"
 
-    def __init__(self, epochs, batches, interval=2.0, source="academic", endpoint=ENDPOINT):
-        super().__init__(Path("v55-telemetry-memory"), epochs, batches, interval, source)
+    def __init__(self, epochs, batches, interval=2.0, source="academic", endpoint=ENDPOINT, **context):
+        super().__init__(Path("v55-telemetry-memory"), epochs, batches, interval, source, **context)
         self.endpoint = endpoint
 
     def write(self):

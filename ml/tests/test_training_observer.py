@@ -10,7 +10,7 @@ from solanumia_ml.training_observer import HttpTrainingObserver, TrainingObserve
 def test_real_values_and_lifecycle(tmp_path):
     path = tmp_path / "live.json"
     with TrainingObserver(path, 1, 2, interval=0) as live:
-        assert json.loads(path.read_text())["state"] == "active"
+        assert json.loads(path.read_text())["state"] == "prepared"
         live.batch(1, 1, 0.75, 0.5)
         data = json.loads(path.read_text())
         assert (data["batch"], data["loss"], data["accuracy"]) == (1, 0.75, 0.5)
@@ -39,7 +39,7 @@ def test_retries_transient_windows_access_denied_and_keeps_atomic_replace(tmp_pa
     monkeypatch.setattr(observer_module.os, "replace", temporarily_locked)
     with TrainingObserver(path, 1, 1):
         assert attempts == 3
-        assert json.loads(path.read_text())["state"] == "active"
+        assert json.loads(path.read_text())["state"] == "prepared"
         assert not list(tmp_path.glob("*.tmp"))
     assert json.loads(path.read_text())["state"] == "finished"
 
@@ -140,7 +140,7 @@ def test_http_observer_posts_thirty_consecutive_v55_events(monkeypatch):
         for batch in range(1, 31):
             live.batch(1, batch, 1 / batch, batch / 30)
     assert len(posted) == 32
-    assert posted[0]["state"] == "active"
+    assert posted[0]["state"] == "prepared"
     assert posted[-1]["state"] == "finished"
     assert [(event["batch"], event["loss"], event["accuracy"]) for event in posted[1:-1]] == [
         (batch, 1 / batch, batch / 30) for batch in range(1, 31)
@@ -177,7 +177,7 @@ def test_tensorflow_gradient_emits_actual_metrics(tmp_path):
     y = tf.constant([0, 1])
     before = [weight.numpy().copy() for weight in model.trainable_weights]
     with TrainingObserver(path, 1, 1, interval=0) as live:
-        assert json.loads(path.read_text())["state"] == "active"
+        assert json.loads(path.read_text())["state"] == "prepared"
         with tf.GradientTape() as tape:
             logits = model(x, training=True)
             loss = tf.reduce_mean(tf.keras.losses.sparse_categorical_crossentropy(y, logits, from_logits=True))
@@ -190,7 +190,12 @@ def test_tensorflow_gradient_emits_actual_metrics(tmp_path):
         assert event["accuracy"] == accuracy
         assert event["state"] == "active"
         assert set(event) == {"version", "source", "state", "epoch", "epochs", "batch", "batches", "loss",
-                              "accuracy", "elapsed_seconds", "history", "activations", "updated_at"}
+                              "accuracy", "elapsed_seconds", "history", "activations", "resumed_from_epoch",
+                              "checkpoint", "learning_rate", "updated_at"}
+        assert event["resumed_from_epoch"] == 0
+        assert isinstance(event["resumed_from_epoch"], int)
+        assert event["checkpoint"] is None
+        assert event["learning_rate"] is None
         assert not list(path.parent.glob("*.tmp"))
     assert json.loads(path.read_text())["state"] == "finished"
 
@@ -210,6 +215,6 @@ def test_atomic_replace_keeps_previous_snapshot_until_complete(tmp_path, monkeyp
     monkeypatch.setattr(observer_module.os, "replace", inspect_replace)
     with TrainingObserver(path, 1, 1):
         assert observed[0][0] == {"previous": True}
-        assert observed[0][1]["state"] == "active"
-        assert json.loads(path.read_text())["state"] == "active"
+        assert observed[0][1]["state"] == "prepared"
+        assert json.loads(path.read_text())["state"] == "prepared"
     assert json.loads(path.read_text())["state"] == "finished"
