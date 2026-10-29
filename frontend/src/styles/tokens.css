@@ -6,12 +6,12 @@
   --color-paper: #f7f8f2;
   --color-mist: #e4ece0;
   --color-alert: #a63e2d;
-  --font-display: Georgia, "Times New Roman", serif;
+  --legacy-font-display: Georgia, "Times New Roman", serif;
   --font-body: Inter, ui-sans-serif, system-ui, sans-serif;
   --font-utility: "IBM Plex Mono", ui-monospace, monospace;
-  --radius-sm: 0.5rem;
-  --radius-md: 1rem;
-  --radius-lg: 1.5rem;
+  --legacy-radius-sm: 0.5rem;
+  --legacy-radius-md: 1rem;
+  --legacy-radius-lg: 1.5rem;
   --space-xs: 0.5rem;
   --space-sm: 1rem;
   --space-md: 1.5rem;

@@ -1,60 +1,41 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { Camera, Cpu, FileCheck } from "lucide-react";
+import { Aviso } from "../components/layout/LovableLayout";
+import hero from "../assets/hero.jpg";
 
-import { SiteHeader } from "../components/layout/SiteHeader";
+const pasos = [
+  { icon: Camera, t: "1. Tome una foto", d: "Fotografíe una hoja de tomate con buena luz." },
+  { icon: Cpu, t: "2. Análisis con IA", d: "El sistema revisa manchas, colores y daños." },
+  { icon: FileCheck, t: "3. Vea el resultado", d: "Categoría probable y qué tan seguro está." },
+];
 
 export function HomePage() {
-  useEffect(() => {
-    document.title = "SolanumIA | Observacion preliminar de tomate";
-  }, []);
-
+  useEffect(() => { document.title = "SolanumIA · Revisión de hojas de tomate"; }, []);
   return (
-    <div className="app-shell">
-      <SiteHeader />
-      <main>
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <p className="eyebrow">Tisma, Masaya · observacion responsable</p>
-            <h1 id="hero-title">Una lectura inicial para cuidar cada hoja de tomate.</h1>
-            <p className="hero-lede">
-              SolanumIA prepara un apoyo visual para identificar señales en hojas de tomate.
-              Sus resultados futuros seran preliminares y nunca sustituiran la orientacion agronomica.
-            </p>
-            <a className="button" href="#alcance">Ver el alcance actual</a>
+    <>
+      <section className="overflow-hidden rounded-3xl bg-primary text-primary-foreground shadow-soft md:grid md:grid-cols-2">
+        <img src={hero} alt="Hoja de tomate en el campo" className="h-56 w-full object-cover md:h-full" />
+        <div className="space-y-4 p-6 md:p-10">
+          <p className="text-sm font-bold uppercase tracking-wider opacity-80">Tisma, Masaya · Nicaragua</p>
+          <h1 className="font-display text-3xl font-bold leading-tight md:text-5xl">Cuide su tomate con una foto</h1>
+          <p className="text-lg opacity-90">SolanumIA le ayuda a detectar de forma preliminar enfermedades, plagas o falta de nutrientes en las hojas.</p>
+          <Link to="/analizar" className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-tomato px-6 text-lg font-bold text-tomato-foreground md:w-auto">
+            <Camera className="h-6 w-6" aria-hidden="true" /> Analizar una hoja
+          </Link>
+        </div>
+      </section>
+      <h2 className="mt-10 mb-4 font-display text-2xl font-bold">¿Cómo funciona?</h2>
+      <div className="grid gap-4 md:grid-cols-3">
+        {pasos.map((p) => (
+          <div key={p.t} className="rounded-3xl border border-border bg-card p-5">
+            <p.icon className="mb-3 h-9 w-9 text-primary" aria-hidden="true" />
+            <h3 className="text-lg font-bold">{p.t}</h3>
+            <p className="text-muted-foreground">{p.d}</p>
           </div>
-          <aside className="field-note" aria-label="Estado actual del sistema">
-            <p className="field-note__label">Cuaderno de campo · fase inicial</p>
-            <div className="leaf-grid" aria-hidden="true">
-              <span /><span /><span /><span /><span /><span />
-            </div>
-            <p>La aplicacion esta preparando sus bases tecnicas. Aun no analiza imagenes ni entrega diagnosticos.</p>
-          </aside>
-        </section>
-
-        <section className="principles" aria-label="Principios de SolanumIA">
-          <article>
-            <span className="principle-index">01</span>
-            <h2>Datos con procedencia</h2>
-            <p>Las etiquetas y la fuente de cada imagen se conservaran antes de entrenar cualquier modelo.</p>
-          </article>
-          <article>
-            <span className="principle-index">02</span>
-            <h2>Resultados con limites</h2>
-            <p>La confianza, las limitaciones y la necesidad de validacion seran parte de cada resultado futuro.</p>
-          </article>
-          <article>
-            <span className="principle-index">03</span>
-            <h2>Tecnologia mantenible</h2>
-            <p>La interfaz, la API y el entrenamiento evolucionan por separado para poder verificarse mejor.</p>
-          </article>
-        </section>
-
-        <section id="alcance" className="scope" aria-labelledby="scope-title">
-          <p className="eyebrow">Alcance actual</p>
-          <h2 id="scope-title">Base de software, no sistema diagnostico.</h2>
-          <p>Esta etapa prepara la arquitectura, las pruebas y la trazabilidad de datos. La inspeccion de PlantVillage y Tomato-Village, la taxonomia y el entrenamiento siguen pendientes de autorizacion academica.</p>
-        </section>
-      </main>
-      <footer className="site-footer">SolanumIA · investigacion universitaria · deteccion preliminar</footer>
-    </div>
+        ))}
+      </div>
+      <div className="mt-8"><Aviso>SolanumIA no reemplaza a un técnico agrícola. Los resultados son orientativos y no son un diagnóstico definitivo.</Aviso></div>
+    </>
   );
 }

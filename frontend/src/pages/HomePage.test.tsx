@@ -5,10 +5,12 @@ import { describe, expect, it } from "vitest";
 import { HomePage } from "./HomePage";
 
 describe("HomePage", () => {
-  it("explains that the system does not yet provide diagnoses", () => {
+  it("preserves the Lovable content and non-diagnostic warning", () => {
     render(<MemoryRouter><HomePage /></MemoryRouter>);
 
-    expect(screen.getByRole("heading", { name: /lectura inicial/i })).toBeInTheDocument();
-    expect(screen.getByText(/aun no analiza imagenes/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /cuide su tomate con una foto/i })).toBeInTheDocument();
+    expect(screen.getByText(/no son un diagnóstico definitivo/i)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /hoja de tomate en el campo/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /analizar una hoja/i })).toHaveAttribute("href", "/analizar");
   });
 });
