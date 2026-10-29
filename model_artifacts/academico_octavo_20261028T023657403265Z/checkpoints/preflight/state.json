@@ -1,0 +1,153 @@
+{
+  "format": 1,
+  "completed_epoch": 0,
+  "history": [],
+  "best_validation_loss": Infinity,
+  "best_epoch": 0,
+  "callbacks": [
+    {
+      "best": null,
+      "wait": 0,
+      "stopped_epoch": 0,
+      "best_epoch": 0
+    },
+    {
+      "best": null,
+      "wait": 0,
+      "cooldown_counter": 0
+    }
+  ],
+  "rng_state": {
+    "bit_generator": "PCG64",
+    "state": {
+      "state": 70116192009717243391124338376190434781,
+      "inc": 227708138420908942275352211922751099653
+    },
+    "has_uint32": 0,
+    "uinteger": 0
+  },
+  "identity": {
+    "experiment": "octavo-ajuste-fino-10757-conservador",
+    "source_model_sha256": "6563b538f0e6515b7cbd1b1c134b26be942a275cbae28159e2d55a96b65301d0",
+    "manifest_sha256": "d66d8dc08723db2aa13b7c3930a88284a6f69f1dd288181c7c40e3fcb0a324b6",
+    "seed": 20261028,
+    "epochs": 8,
+    "batch_size": 16,
+    "learning_rate": 2e-06,
+    "classes": [
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Bacterial_spot",
+        "index": 0
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Early_blight",
+        "index": 1
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Late_blight",
+        "index": 2
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Leaf_Mold",
+        "index": 3
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Septoria_leaf_spot",
+        "index": 4
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Spider_mites_Two_spotted_spider_mite",
+        "index": 5
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato__Target_Spot",
+        "index": 6
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato__Tomato_YellowLeaf__Curl_Virus",
+        "index": 7
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato__Tomato_mosaic_virus",
+        "index": 8
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_healthy",
+        "index": 9
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Early_blight",
+        "index": 10
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Healthy",
+        "index": 11
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Late_blight",
+        "index": 12
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Leaf Miner",
+        "index": 13
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Magnesium Deficiency",
+        "index": 14
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Nitrogen Deficiency",
+        "index": 15
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Pottassium Deficiency",
+        "index": 16
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Spotted Wilt Virus",
+        "index": 17
+      }
+    ],
+    "split_sha256": "bd65215944985bae56e51e78317c06ce4ae89abe9dff419b82252cc031aef5d3",
+    "class_weights": [
+      0.9465562105178833,
+      0.9980072975158691,
+      0.6633755564689636,
+      1.0141944885253906,
+      0.7016168236732483,
+      0.8103798627853394,
+      0.8055258989334106,
+      0.5242996215820312,
+      1.4988856315612793,
+      0.6978901028633118,
+      2.4569239616394043,
+      4.0,
+      1.6991204023361206,
+      2.1440634727478027,
+      1.5779880285263062,
+      2.9645233154296875,
+      4.0,
+      2.7858901023864746
+    ],
+    "architecture_sha256": "0bfe6e1096a755e7dc35643994c885a4eb53ba561ac83b1d0fb7a1a8e5c3155b"
+  },
+  "model_sha256": "f722973e4184a87936fe950139911c0e36ac546bbdec1d9d9e614d6c5023603d"
+}

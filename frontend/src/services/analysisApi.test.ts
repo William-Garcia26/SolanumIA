@@ -101,21 +101,16 @@ describe("Servicio HTTP de análisis", () => {
   });
 
   // PRUEBA 2
-  // No permitir fotografías WEBP.
-  it("rechaza WEBP antes de llamar fetch", async () => {
-    const fetchMock = vi.fn();
-
+  it("permite WEBP porque FastAPI lo acepta", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify(respuestaValida), { status: 200 }),
+    );
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(
-      enviarFotografiaApi(imagen("image/webp")),
-    ).rejects.toMatchObject({
-      status: 415,
-      codigo: "unsupported_media_type",
-      message: "La API solamente acepta fotografías JPG o PNG.",
-    });
+    await enviarFotografiaApi(imagen("image/webp"));
 
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect((fetchMock.mock.calls[0]?.[1] as RequestInit).body).toBeInstanceOf(FormData);
   });
 
   // PRUEBA 3

@@ -25,8 +25,6 @@ import {
   obtenerConsentimiento,
 } from "../../services/consentService";
 
-import { analizarHoja } from "../../services/analysisService";
-
 import {
   enviarFotografiaApi,
   ErrorAnalisisApi,
@@ -44,14 +42,6 @@ const ALLOWED_TYPES = [
   "image/png",
   "image/webp",
 ];
-
-// La API actual solo admite JPEG y PNG.
-const API_TYPES = [
-  "image/jpeg",
-  "image/png",
-];
-
-type ModoProceso = "demo" | "api" | null;
 
 export default function AnalyzeLeaf() {
   const navigate = useNavigate();
@@ -81,9 +71,6 @@ export default function AnalyzeLeaf() {
 
   // Estado del procesamiento.
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [modoProceso, setModoProceso] = useState<ModoProceso>(
-    null
-  );
 
   // Mensajes para el usuario.
   const [error, setError] = useState("");
@@ -154,7 +141,6 @@ export default function AnalyzeLeaf() {
     abortRef.current = null;
 
     setIsAnalyzing(false);
-    setModoProceso(null);
 
     setSelectedImage(null);
     setPreview("");
@@ -173,7 +159,7 @@ export default function AnalyzeLeaf() {
     }
   }
 
-  // Análisis de demostración.
+  // Enviar la fotografía al análisis real de FastAPI.
   async function handleAnalyze() {
     if (!selectedImage || isAnalyzing || !consentOk) {
       return;
@@ -185,13 +171,12 @@ export default function AnalyzeLeaf() {
     abortRef.current = controller;
 
     setIsAnalyzing(true);
-    setModoProceso("demo");
 
     setError("");
     setApiMensaje("");
 
     try {
-      const resultado = await analizarHoja(
+      const respuesta = await enviarFotografiaApi(
         file,
         controller.signal
       );
@@ -200,71 +185,19 @@ export default function AnalyzeLeaf() {
         return;
       }
 
-      // Conservar temporalmente el resultado demo.
-      sesionAnalisis.guardar(resultado, file);
-
+      // Solo una respuesta HTTP 200 validada puede abrir los resultados reales.
+      sesionAnalisis.guardar({
+        id: respuesta.analysis_id,
+        fecha: new Date().toISOString(),
+        categoria: "no_concluyente",
+        etiqueta: "Modelo experimental en proceso de validación científica",
+        confianza: 0,
+        incertidumbre: 1,
+        concluyente: false,
+        demo: false,
+        respuesta,
+      }, file);
       navigate("/dashboard/risks");
-    } catch (err) {
-      if (controller.signal.aborted) {
-        return;
-      }
-
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Ocurrió un error durante la demostración."
-      );
-    } finally {
-      if (abortRef.current === controller) {
-        abortRef.current = null;
-        setIsAnalyzing(false);
-        setModoProceso(null);
-      }
-    }
-  }
-
-  // Probar la conexión con el backend FastAPI.
-  async function handleApi() {
-    if (!selectedImage || isAnalyzing || !consentOk) {
-      return;
-    }
-
-    // El backend solo admite JPG y PNG.
-    if (!API_TYPES.includes(selectedImage.type)) {
-      setError(
-        "La API solamente acepta fotografías JPG o PNG."
-      );
-      setApiMensaje("");
-      return;
-    }
-
-    const file = selectedImage;
-    const controller = new AbortController();
-
-    abortRef.current = controller;
-
-    setIsAnalyzing(true);
-    setModoProceso("api");
-
-    setError("");
-    setApiMensaje("");
-
-    try {
-      await enviarFotografiaApi(
-        file,
-        controller.signal
-      );
-
-      if (controller.signal.aborted) {
-        return;
-      }
-
-      // Todavía no presentamos una respuesta de IA real.
-      setApiMensaje(
-        "El servidor respondió a la solicitud. " +
-        "La presentación de resultados reales " +
-        "se integrará cuando el modelo esté disponible."
-      );
     } catch (err) {
       if (controller.signal.aborted) {
         return;
@@ -276,23 +209,20 @@ export default function AnalyzeLeaf() {
       ) {
         // Respuesta esperada del backend actual.
         setApiMensaje(
-          "Conexión realizada con FastAPI. " +
-          "La fotografía fue recibida, pero el análisis " +
-          "mediante inteligencia artificial todavía " +
-          "no está disponible (503)."
+          "El análisis no está disponible en este momento (503). " +
+          "No se generó ningún resultado."
         );
       } else {
         setError(
           err instanceof Error
             ? err.message
-            : "Ocurrió un error al contactar con la API."
+            : "Ocurrió un error al contactar con el servidor."
         );
       }
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null;
         setIsAnalyzing(false);
-        setModoProceso(null);
       }
     }
   }
@@ -320,9 +250,8 @@ export default function AnalyzeLeaf() {
         </h1>
 
         <p className="mt-1 text-gray-600">
-          Selecciona una fotografía de una hoja de tomate
-          para probar el análisis de demostración o
-          la conexión con el backend de SolanumIA.
+          Selecciona una fotografía de una hoja de tomate para realizar un
+          análisis con inteligencia artificial.
         </p>
       </div>
 
@@ -518,26 +447,6 @@ export default function AnalyzeLeaf() {
 
               {/* Acciones de análisis */}
               <div className="mt-5 border-t border-gray-100 pt-5">
-                {/* Botón de demostración */}
-                <button
-                  type="button"
-                  onClick={handleAnalyze}
-                  disabled={!selectedImage || isAnalyzing}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#2E7D32] px-4 py-3 font-semibold text-white transition-colors hover:bg-[#256628] disabled:cursor-not-allowed disabled:bg-gray-300"
-                >
-                  {isAnalyzing && modoProceso === "demo" ? (
-                    <>
-                      <LoaderCircle className="h-5 w-5 animate-spin" />
-                      Procesando demostración...
-                    </>
-                  ) : (
-                    <>
-                      <ScanSearch className="h-5 w-5" />
-                      Probar análisis (demo)
-                    </>
-                  )}
-                </button>
-
                 <div
                   id="aviso-envio-fotografia"
                   className="mt-4 space-y-2 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900"
@@ -547,11 +456,11 @@ export default function AnalyzeLeaf() {
                   </h3>
 
                   <p>
-                    Al pulsar «Probar conexión con API», enviarás
+                    Al pulsar «Analizar con IA», enviarás
                     el archivo original de la fotografía, su nombre
                     y tipo al servidor de SolanumIA para validar
-                    su formato, tamaño y contenido. Seleccionarla
-                    o usar la demostración no la envía.
+                    su formato, tamaño y contenido. Seleccionarla no la envía
+                    hasta que pulse este botón.
                   </p>
 
                   <p>
@@ -562,23 +471,22 @@ export default function AnalyzeLeaf() {
                   </p>
                 </div>
 
-                {/* Botón de conexión con FastAPI */}
                 <button
                   type="button"
-                  onClick={handleApi}
+                  onClick={handleAnalyze}
                   aria-describedby="aviso-envio-fotografia"
                   disabled={!selectedImage || isAnalyzing}
                   className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-[#2E7D32] px-4 py-3 font-semibold text-[#2E7D32] transition-colors hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {isAnalyzing && modoProceso === "api" ? (
+                  {isAnalyzing ? (
                     <>
                       <LoaderCircle className="h-5 w-5 animate-spin" />
-                      Conectando con API...
+                      Analizando con IA...
                     </>
                   ) : (
                     <>
                       <ScanSearch className="h-5 w-5" />
-                      Probar conexión con API
+                      Analizar con IA
                     </>
                   )}
                 </button>
@@ -596,12 +504,6 @@ export default function AnalyzeLeaf() {
                   </button>
                 )}
 
-                <p className="mt-3 text-center text-xs text-gray-500">
-                  El modo demostración no utiliza inteligencia
-                  artificial. La conexión con FastAPI permite
-                  probar el envío de fotografías, pero todavía
-                  no genera diagnósticos agrícolas reales.
-                </p>
               </div>
             </div>
 
@@ -686,18 +588,6 @@ export default function AnalyzeLeaf() {
                     </div>
                   ))}
                 </div>
-              </div>
-
-              {/* Aviso del prototipo */}
-              <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-
-                <p className="text-xs text-gray-700">
-                  SolanumIA es un prototipo de demostración.
-                  Todavía no genera diagnósticos agrícolas reales.
-                  No tomes decisiones de tratamiento basadas
-                  en esta simulación.
-                </p>
               </div>
 
               {/* Privacidad */}

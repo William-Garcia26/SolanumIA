@@ -12,6 +12,7 @@ export interface PhotoMetadata {
 export interface ModelIdentity {
   model_id: string;
   model_version: string;
+  classification?: "EXPERIMENTAL_NO_VALIDADO" | null;
 }
 
 // Referencia a una categoría revisada.
@@ -30,9 +31,16 @@ export interface ConfidenceObservation {
 
 // Hallazgo preliminar de la IA.
 export interface PreliminaryFinding {
+  source_id?: string | null;
   model_output_label: string;
   catalog_reference: CatalogReference | null;
   confidence: ConfidenceObservation | null;
+}
+
+export interface ClassProbability {
+  source_id: string;
+  original_label: string;
+  probability: number;
 }
 
 // Advertencias o limitaciones.
@@ -46,6 +54,7 @@ export interface PreliminaryResult {
   status: "preliminary";
   findings: PreliminaryFinding[];
   limitations: WarningOrLimitation[];
+  probabilities: ClassProbability[];
 }
 
 // Resultado no concluyente.

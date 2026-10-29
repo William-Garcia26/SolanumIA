@@ -1,0 +1,137 @@
+{
+  "classification": "EXPERIMENTAL_NO_VALIDADO",
+  "selection_sha256": "ad825316aaa7e57590e3e3f0157def3705d98a31184b636027f59439d8a670fd",
+  "sample_ids": [
+    "plantvillage-emmarex-plantdisease:Tomato_Bacterial_spot/05796aef-4298-48b1-ac04-e3ba020cb8b8___GCREC_Bact.Sp 3650.JPG",
+    "plantvillage-emmarex-plantdisease:Tomato_Early_blight/0ecc2ee7-fb66-41fa-a23b-9bdeaf31078a___RS_Erly.B 6381.JPG"
+  ],
+  "classes": [
+    0,
+    1
+  ],
+  "configuration": "random MobileNetV2, base trainable, BN frozen, Adam 0.001, batch 2, 12 steps",
+  "changed_trainable_tensors": 53,
+  "total_trainable_tensors": 54,
+  "bn_layers": 52,
+  "bn_statistics_changed": 0,
+  "base_trainable_tensors_changed": 51,
+  "base_trainable_tensors": 52,
+  "dropout_layers": 0,
+  "training_predictions": [
+    0,
+    0
+  ],
+  "max_training_inference_difference": 0.0,
+  "feature_max_abs": 1.0301795874689823e-11,
+  "feature_max_difference": 2.927577451294905e-12,
+  "classifier_kernel_max_abs": 0.06798597425222397,
+  "inference_logits": [
+    [
+      0.01199865061789751,
+      0.01199865061789751,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551
+    ],
+    [
+      0.01199865061789751,
+      0.01199865061789751,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551,
+      -0.011998370289802551
+    ]
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "loss": 2.890371799468994,
+      "accuracy": 0.5
+    },
+    {
+      "step": 2,
+      "loss": 2.888594150543213,
+      "accuracy": 0.5
+    },
+    {
+      "step": 3,
+      "loss": 2.886817216873169,
+      "accuracy": 0.5
+    },
+    {
+      "step": 4,
+      "loss": 2.885040521621704,
+      "accuracy": 0.5
+    },
+    {
+      "step": 5,
+      "loss": 2.8832640647888184,
+      "accuracy": 0.5
+    },
+    {
+      "step": 6,
+      "loss": 2.88148832321167,
+      "accuracy": 0.5
+    },
+    {
+      "step": 7,
+      "loss": 2.8797128200531006,
+      "accuracy": 0.5
+    },
+    {
+      "step": 8,
+      "loss": 2.8779377937316895,
+      "accuracy": 0.5
+    },
+    {
+      "step": 9,
+      "loss": 2.8761632442474365,
+      "accuracy": 0.5
+    },
+    {
+      "step": 10,
+      "loss": 2.874389171600342,
+      "accuracy": 0.5
+    },
+    {
+      "step": 11,
+      "loss": 2.8726155757904053,
+      "accuracy": 0.5
+    },
+    {
+      "step": 12,
+      "loss": 2.870842456817627,
+      "accuracy": 0.5
+    }
+  ],
+  "inference_predictions": [
+    0,
+    0
+  ],
+  "inference_loss": 2.8690695762634277
+}

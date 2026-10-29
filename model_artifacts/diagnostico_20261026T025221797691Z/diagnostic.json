@@ -1,0 +1,82 @@
+{
+  "classification": "EXPERIMENTAL_NO_VALIDADO",
+  "selection_sha256": "ad825316aaa7e57590e3e3f0157def3705d98a31184b636027f59439d8a670fd",
+  "sample_ids": [
+    "plantvillage-emmarex-plantdisease:Tomato_Bacterial_spot/05796aef-4298-48b1-ac04-e3ba020cb8b8___GCREC_Bact.Sp 3650.JPG",
+    "plantvillage-emmarex-plantdisease:Tomato_Early_blight/0ecc2ee7-fb66-41fa-a23b-9bdeaf31078a___RS_Erly.B 6381.JPG"
+  ],
+  "classes": [
+    0,
+    1
+  ],
+  "configuration": "random MobileNetV2, full base trainable, Adam 0.001, batch 2, 12 steps",
+  "changed_trainable_tensors": 158,
+  "total_trainable_tensors": 158,
+  "steps": [
+    {
+      "step": 1,
+      "loss": 3.0482494831085205,
+      "accuracy": 0.0
+    },
+    {
+      "step": 2,
+      "loss": 1.1724088191986084,
+      "accuracy": 1.0
+    },
+    {
+      "step": 3,
+      "loss": 0.05620970577001572,
+      "accuracy": 1.0
+    },
+    {
+      "step": 4,
+      "loss": 0.0054369838908314705,
+      "accuracy": 1.0
+    },
+    {
+      "step": 5,
+      "loss": 0.001397749176248908,
+      "accuracy": 1.0
+    },
+    {
+      "step": 6,
+      "loss": 0.0004373825213406235,
+      "accuracy": 1.0
+    },
+    {
+      "step": 7,
+      "loss": 0.00019714783411473036,
+      "accuracy": 1.0
+    },
+    {
+      "step": 8,
+      "loss": 0.00010531422594795004,
+      "accuracy": 1.0
+    },
+    {
+      "step": 9,
+      "loss": 5.638384755002335e-05,
+      "accuracy": 1.0
+    },
+    {
+      "step": 10,
+      "loss": 3.719233791343868e-05,
+      "accuracy": 1.0
+    },
+    {
+      "step": 11,
+      "loss": 2.932485040219035e-05,
+      "accuracy": 1.0
+    },
+    {
+      "step": 12,
+      "loss": 2.0742096239700913e-05,
+      "accuracy": 1.0
+    }
+  ],
+  "inference_predictions": [
+    0,
+    0
+  ],
+  "inference_loss": 2.7511439323425293
+}

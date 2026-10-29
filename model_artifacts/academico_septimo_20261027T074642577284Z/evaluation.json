@@ -1,0 +1,1097 @@
+{
+  "accuracy": 0.8247422680412371,
+  "correct": 80,
+  "macro_f1": 0.7816035816035816,
+  "balanced_accuracy": 0.7925925925925926,
+  "prediction_counts": [
+    6,
+    5,
+    7,
+    7,
+    4,
+    7,
+    6,
+    6,
+    5,
+    5,
+    6,
+    4,
+    5,
+    5,
+    5,
+    7,
+    0,
+    7
+  ],
+  "confusion_matrix": [
+    [
+      5,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      5,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      1,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      5,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4
+    ]
+  ],
+  "classes": [
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato_Bacterial_spot",
+      "index": 0,
+      "support": 6,
+      "correct": 5,
+      "errors": 1,
+      "predicted": 6,
+      "precision": 0.8333333333333334,
+      "recall": 0.8333333333333334,
+      "f1": 0.8333333333333334
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato_Early_blight",
+      "index": 1,
+      "support": 6,
+      "correct": 5,
+      "errors": 1,
+      "predicted": 5,
+      "precision": 1.0,
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato_Late_blight",
+      "index": 2,
+      "support": 6,
+      "correct": 6,
+      "errors": 0,
+      "predicted": 7,
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "f1": 0.9230769230769231
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato_Leaf_Mold",
+      "index": 3,
+      "support": 5,
+      "correct": 5,
+      "errors": 0,
+      "predicted": 7,
+      "precision": 0.7142857142857143,
+      "recall": 1.0,
+      "f1": 0.8333333333333334
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato_Septoria_leaf_spot",
+      "index": 4,
+      "support": 6,
+      "correct": 4,
+      "errors": 2,
+      "predicted": 4,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato_Spider_mites_Two_spotted_spider_mite",
+      "index": 5,
+      "support": 6,
+      "correct": 6,
+      "errors": 0,
+      "predicted": 7,
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "f1": 0.9230769230769231
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato__Target_Spot",
+      "index": 6,
+      "support": 6,
+      "correct": 6,
+      "errors": 0,
+      "predicted": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato__Tomato_YellowLeaf__Curl_Virus",
+      "index": 7,
+      "support": 6,
+      "correct": 6,
+      "errors": 0,
+      "predicted": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato__Tomato_mosaic_virus",
+      "index": 8,
+      "support": 6,
+      "correct": 5,
+      "errors": 1,
+      "predicted": 5,
+      "precision": 1.0,
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato_healthy",
+      "index": 9,
+      "support": 5,
+      "correct": 5,
+      "errors": 0,
+      "predicted": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Early_blight",
+      "index": 10,
+      "support": 5,
+      "correct": 4,
+      "errors": 1,
+      "predicted": 6,
+      "precision": 0.6666666666666666,
+      "recall": 0.8,
+      "f1": 0.7272727272727273
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Healthy",
+      "index": 11,
+      "support": 3,
+      "correct": 2,
+      "errors": 1,
+      "predicted": 4,
+      "precision": 0.5,
+      "recall": 0.6666666666666666,
+      "f1": 0.5714285714285714
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Late_blight",
+      "index": 12,
+      "support": 5,
+      "correct": 4,
+      "errors": 1,
+      "predicted": 5,
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Leaf Miner",
+      "index": 13,
+      "support": 6,
+      "correct": 4,
+      "errors": 2,
+      "predicted": 5,
+      "precision": 0.8,
+      "recall": 0.6666666666666666,
+      "f1": 0.7272727272727273
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Magnesium Deficiency",
+      "index": 14,
+      "support": 6,
+      "correct": 4,
+      "errors": 2,
+      "predicted": 5,
+      "precision": 0.8,
+      "recall": 0.6666666666666666,
+      "f1": 0.7272727272727273
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Nitrogen Deficiency",
+      "index": 15,
+      "support": 6,
+      "correct": 5,
+      "errors": 1,
+      "predicted": 7,
+      "precision": 0.7142857142857143,
+      "recall": 0.8333333333333334,
+      "f1": 0.7692307692307693
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Pottassium Deficiency",
+      "index": 16,
+      "support": 2,
+      "correct": 0,
+      "errors": 2,
+      "predicted": 0,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Spotted Wilt Virus",
+      "index": 17,
+      "support": 6,
+      "correct": 4,
+      "errors": 2,
+      "predicted": 7,
+      "precision": 0.5714285714285714,
+      "recall": 0.6666666666666666,
+      "f1": 0.6153846153846154
+    }
+  ],
+  "single_category_prediction": false,
+  "validation_loss": 0.5067833540865134,
+  "samples": 97,
+  "predictions": [
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Bacterial_spot/0f57cc30-af42-4543-9a67-b27eda784325___UF.GRC_BS_Lab Leaf 9260.JPG",
+      "actual": 0,
+      "predicted": 0
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Bacterial_spot/4bd24403-eb33-4848-b47e-39e4d48333fa___GCREC_Bact.Sp 3713.JPG",
+      "actual": 0,
+      "predicted": 2
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Bacterial_spot/919a61ac-2dc9-4eb7-8503-3b04fc0ce109___UF.GRC_BS_Lab Leaf 0303.JPG",
+      "actual": 0,
+      "predicted": 0
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Bacterial_spot/a0ec622e-0819-47ad-9970-2591846757d6___GCREC_Bact.Sp 6371.JPG",
+      "actual": 0,
+      "predicted": 0
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Bacterial_spot/bfd9caac-aa4c-4be2-91be-23f2ee32da9f___GCREC_Bact.Sp 5776.JPG",
+      "actual": 0,
+      "predicted": 0
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Bacterial_spot/c0a49d4f-501c-4a5f-a7cd-6164d1bddb45___GCREC_Bact.Sp 6157.JPG",
+      "actual": 0,
+      "predicted": 0
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Early_blight/0ecc2ee7-fb66-41fa-a23b-9bdeaf31078a___RS_Erly.B 6381.JPG",
+      "actual": 1,
+      "predicted": 1
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Early_blight/0efaac13-1988-48db-aec3-f31df3045b95___RS_Erly.B 8342.JPG",
+      "actual": 1,
+      "predicted": 1
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Early_blight/3754ec0a-13b7-40c5-9839-b7499b6c365b___RS_Erly.B 7449.JPG",
+      "actual": 1,
+      "predicted": 3
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Early_blight/4c927622-ea22-4718-8e36-319218ee53bf___RS_Erly.B 7712.JPG",
+      "actual": 1,
+      "predicted": 1
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Early_blight/b5795f23-792b-47ef-bd5e-5a2a4a01bdc6___RS_Erly.B 7501.JPG",
+      "actual": 1,
+      "predicted": 1
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Early_blight/f93578b3-4b98-4b13-95c3-495c656963f4___RS_Erly.B 8340.JPG",
+      "actual": 1,
+      "predicted": 1
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Late_blight/1507883d-7f10-4b69-88d4-db80850b1664___GHLB2 Leaf 154.JPG",
+      "actual": 2,
+      "predicted": 2
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Late_blight/3ae2b5f3-a42f-49b1-8d27-dcfaaeda602f___GHLB2 Leaf 8840.JPG",
+      "actual": 2,
+      "predicted": 2
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Late_blight/6dd1bc0c-72c3-420c-aa48-c3bb4ca8dc7c___GHLB2 Leaf 83.1.JPG",
+      "actual": 2,
+      "predicted": 2
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Late_blight/909832a0-b9f8-4624-894f-16b200489acb___GHLB2 Leaf 161.JPG",
+      "actual": 2,
+      "predicted": 2
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Late_blight/baaa63dc-483f-44a6-ae09-855923e1607e___GHLB_PS Leaf 23.2 Day 9.jpg",
+      "actual": 2,
+      "predicted": 2
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Late_blight/e22dc874-f57d-4b17-bc6d-7d35bdbadc35___GHLB2 Leaf 8663.JPG",
+      "actual": 2,
+      "predicted": 2
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Leaf_Mold/4541dd58-9728-4492-8729-f4f174d774ac___Crnl_L.Mold 8992.JPG",
+      "actual": 3,
+      "predicted": 3
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Leaf_Mold/7c8dcf96-0825-49a2-8309-bb02524c64da___Crnl_L.Mold 8775.JPG",
+      "actual": 3,
+      "predicted": 3
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Leaf_Mold/88e7f3bd-69e4-48b1-a6c4-10e5bded113a___Crnl_L.Mold 6514.JPG",
+      "actual": 3,
+      "predicted": 3
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Leaf_Mold/8b30edb3-09a7-4419-a06a-9dddb5194a38___Crnl_L.Mold 8847.JPG",
+      "actual": 3,
+      "predicted": 3
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Leaf_Mold/af7e1ce4-bb49-4227-ba89-9972bab473b7___Crnl_L.Mold 6560.JPG",
+      "actual": 3,
+      "predicted": 3
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Septoria_leaf_spot/7cf8bfef-e8d7-406b-b27c-e5e545096545___JR_Sept.L.S 8427.JPG",
+      "actual": 4,
+      "predicted": 3
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Septoria_leaf_spot/8f7043f7-a79e-4c9b-86d2-80b032b659b6___JR_Sept.L.S 2684.JPG",
+      "actual": 4,
+      "predicted": 4
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Septoria_leaf_spot/9d10152c-26ee-453a-92db-33836cabdd4f___Keller.St_CG 1889.JPG",
+      "actual": 4,
+      "predicted": 4
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Septoria_leaf_spot/cc997e01-8e1e-4d98-973d-d8a6e9703840___Matt.S_CG 6576.JPG",
+      "actual": 4,
+      "predicted": 4
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Septoria_leaf_spot/d1f20bdd-d68d-470a-95af-5a3514a85e8d___Matt.S_CG 0923.JPG",
+      "actual": 4,
+      "predicted": 4
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Septoria_leaf_spot/fa3ff0d9-86fc-4619-8226-87ba10db97f0___Matt.S_CG 2464.JPG",
+      "actual": 4,
+      "predicted": 0
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Spider_mites_Two_spotted_spider_mite/05d67c02-8fb8-40dd-bbbe-efdc9837dced___Com.G_SpM_FL 1598.JPG",
+      "actual": 5,
+      "predicted": 5
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Spider_mites_Two_spotted_spider_mite/1b50c39d-8e8c-4d76-be2d-9d2c43cf09a6___Com.G_SpM_FL 8793.JPG",
+      "actual": 5,
+      "predicted": 5
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Spider_mites_Two_spotted_spider_mite/bc10851a-8a24-485e-97c1-33e64e3ada7d___Com.G_SpM_FL 1388.JPG",
+      "actual": 5,
+      "predicted": 5
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Spider_mites_Two_spotted_spider_mite/c0fec09d-d9d3-4942-866d-c311fae73056___Com.G_SpM_FL 1379.JPG",
+      "actual": 5,
+      "predicted": 5
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Spider_mites_Two_spotted_spider_mite/d58dce86-2332-4c60-92c7-d033ddb9d0ef___Com.G_SpM_FL 1709.JPG",
+      "actual": 5,
+      "predicted": 5
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_Spider_mites_Two_spotted_spider_mite/e8c55c07-a9fe-4fcb-8e45-846cfe14eb59___Com.G_SpM_FL 1501.JPG",
+      "actual": 5,
+      "predicted": 5
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Target_Spot/02da8ab6-7510-4bf7-a0e3-457f14b6adad___Com.G_TgS_FL 1022.JPG",
+      "actual": 6,
+      "predicted": 6
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Target_Spot/0504591c-2413-4965-860d-fef95a241cc4___Com.G_TgS_FL 1032.JPG",
+      "actual": 6,
+      "predicted": 6
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Target_Spot/24bc07a7-87f1-441c-9c4d-8b29ec0fae9d___Com.G_TgS_FL 8126.JPG",
+      "actual": 6,
+      "predicted": 6
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Target_Spot/90e8c029-1507-4eee-bfa4-8823eba676eb___Com.G_TgS_FL 8028.JPG",
+      "actual": 6,
+      "predicted": 6
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Target_Spot/d2fbf6aa-07fb-4ae1-8e82-2980be399705___Com.G_TgS_FL 0767.JPG",
+      "actual": 6,
+      "predicted": 6
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Target_Spot/e68c0e5a-9d55-4b19-956a-ca7de83b3135___Com.G_TgS_FL 7964.JPG",
+      "actual": 6,
+      "predicted": 6
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Tomato_YellowLeaf__Curl_Virus/0a17e781-b999-4a31-88a0-e914c4ba4a8a___UF.GRC_YLCV_Lab 02214.JPG",
+      "actual": 7,
+      "predicted": 7
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Tomato_YellowLeaf__Curl_Virus/14a66aa9-5876-41dd-a925-d9fad74146f9___UF.GRC_YLCV_Lab 02162.JPG",
+      "actual": 7,
+      "predicted": 7
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Tomato_YellowLeaf__Curl_Virus/1dd0d62f-7ef7-477f-b781-83423446a1f5___UF.GRC_YLCV_Lab 01580.JPG",
+      "actual": 7,
+      "predicted": 7
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Tomato_YellowLeaf__Curl_Virus/496b9a29-4c37-40bc-b5a8-42cc372c89e1___YLCV_GCREC 2730.JPG",
+      "actual": 7,
+      "predicted": 7
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Tomato_YellowLeaf__Curl_Virus/798f86b0-5b10-4dc8-9ab3-4aeceae6ab97___UF.GRC_YLCV_Lab 02723.JPG",
+      "actual": 7,
+      "predicted": 7
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Tomato_YellowLeaf__Curl_Virus/95d3aec0-edfa-4cd4-b3f9-c39d24e9f37a___UF.GRC_YLCV_Lab 02377.JPG",
+      "actual": 7,
+      "predicted": 7
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Tomato_mosaic_virus/388f46e3-32d3-45f3-84fd-12cb06feed12___PSU_CG 2119.JPG",
+      "actual": 8,
+      "predicted": 8
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Tomato_mosaic_virus/a2bc1805-22f6-48a3-8718-cd2b0ed9eb16___PSU_CG 2225.JPG",
+      "actual": 8,
+      "predicted": 8
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Tomato_mosaic_virus/b0ca678e-a79d-457e-8887-952d757b2205___PSU_CG 2266.JPG",
+      "actual": 8,
+      "predicted": 8
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Tomato_mosaic_virus/c9bbf37c-d34f-41b7-9134-e3b81f4e739e___PSU_CG 2145.JPG",
+      "actual": 8,
+      "predicted": 8
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Tomato_mosaic_virus/d53047af-8624-4c80-a2be-8aa9ea6f0a35___PSU_CG 2208.JPG",
+      "actual": 8,
+      "predicted": 5
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato__Tomato_mosaic_virus/f7d8d2a1-2cc6-41e7-9626-76ddf51e7a8b___PSU_CG 2179.JPG",
+      "actual": 8,
+      "predicted": 8
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_healthy/36d4756b-afff-40cb-ac7f-598eda5269b9___RS_HL 9711.JPG",
+      "actual": 9,
+      "predicted": 9
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_healthy/3d1ab8b2-d61c-4ab1-9222-52bf63eb0315___RS_HL 0548.JPG",
+      "actual": 9,
+      "predicted": 9
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_healthy/784b04db-e95c-4afb-b451-1b6837d0d90e___RS_HL 0059.JPG",
+      "actual": 9,
+      "predicted": 9
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_healthy/973bc347-b335-4333-8536-82db4a41fa6c___RS_HL 0142.JPG",
+      "actual": 9,
+      "predicted": 9
+    },
+    {
+      "image_id": "plantvillage-emmarex-plantdisease:Tomato_healthy/f4d64977-50b0-4967-87cf-95f282f287d4___RS_HL 0554.JPG",
+      "actual": 9,
+      "predicted": 9
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Early_blight/IMG20220323103125_5.jpg",
+      "actual": 10,
+      "predicted": 10
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Early_blight/IMG20220323124320_3.jpg",
+      "actual": 10,
+      "predicted": 10
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Early_blight/IMG20220323184929_6.jpg",
+      "actual": 10,
+      "predicted": 10
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Early_blight/IMG20220324184222_3.jpg",
+      "actual": 10,
+      "predicted": 10
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Healthy/IMG20220323101005.jpg",
+      "actual": 11,
+      "predicted": 13
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Healthy/IMG20220324112350.jpg",
+      "actual": 11,
+      "predicted": 11
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Late_blight/IMG20220323122740_2.jpg",
+      "actual": 12,
+      "predicted": 12
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Late_blight/IMG20220324105933_2.jpg",
+      "actual": 12,
+      "predicted": 12
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Late_blight/IMG20220324121441_1.jpg",
+      "actual": 12,
+      "predicted": 12
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Late_blight/IMG20220325111400_3.jpg",
+      "actual": 12,
+      "predicted": 12
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Leaf Miner/IMG20220323101649.jpg",
+      "actual": 13,
+      "predicted": 10
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Leaf Miner/IMG20220323123409.jpg",
+      "actual": 13,
+      "predicted": 13
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Leaf Miner/IMG20220323131649.jpg",
+      "actual": 13,
+      "predicted": 13
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Leaf Miner/IMG20220325114311.jpg",
+      "actual": 13,
+      "predicted": 13
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Leaf Miner/IMG20220325141824.jpg",
+      "actual": 13,
+      "predicted": 11
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Magnesium Deficiency/IMG20220323103242_2.jpg",
+      "actual": 14,
+      "predicted": 14
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Magnesium Deficiency/IMG20220323185441_3.jpg",
+      "actual": 14,
+      "predicted": 14
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Magnesium Deficiency/IMG20220324111249_3.jpg",
+      "actual": 14,
+      "predicted": 15
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Magnesium Deficiency/IMG20220324115028_6.jpg",
+      "actual": 14,
+      "predicted": 15
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Magnesium Deficiency/IMG20220325110427_3.jpg",
+      "actual": 14,
+      "predicted": 14
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Nitrogen Deficiency/IMG20220324105728_3.jpg",
+      "actual": 15,
+      "predicted": 12
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Nitrogen Deficiency/IMG20220324105807_3.jpg",
+      "actual": 15,
+      "predicted": 15
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Nitrogen Deficiency/IMG20220324111711_6.jpg",
+      "actual": 15,
+      "predicted": 15
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Nitrogen Deficiency/IMG20220324111711_7.jpg",
+      "actual": 15,
+      "predicted": 15
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Nitrogen Deficiency/IMG20220324121449.jpg",
+      "actual": 15,
+      "predicted": 15
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Nitrogen Deficiency/IMG20220324121449_3.jpg",
+      "actual": 15,
+      "predicted": 15
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Pottassium Deficiency/IMG20220324115014_2.jpg",
+      "actual": 16,
+      "predicted": 17
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Pottassium Deficiency/IMG20220325111521_3.jpg",
+      "actual": 16,
+      "predicted": 14
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Spotted Wilt Virus/IMG20220323095030.jpg",
+      "actual": 17,
+      "predicted": 17
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Spotted Wilt Virus/IMG20220323101958.jpg",
+      "actual": 17,
+      "predicted": 10
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Spotted Wilt Virus/IMG20220323103915.jpg",
+      "actual": 17,
+      "predicted": 17
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Spotted Wilt Virus/IMG20220323105431.jpg",
+      "actual": 17,
+      "predicted": 17
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Spotted Wilt Virus/IMG20220323124526.jpg",
+      "actual": 17,
+      "predicted": 17
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:train/Spotted Wilt Virus/IMG20220324110957.jpg",
+      "actual": 17,
+      "predicted": 11
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:val/Early_blight/IMG20220323100545_4.jpg",
+      "actual": 10,
+      "predicted": 17
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:val/Healthy/IMG20220325142623.jpg",
+      "actual": 11,
+      "predicted": 11
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:val/Late_blight/IMG20220324104734_4.jpg",
+      "actual": 12,
+      "predicted": 17
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:val/Leaf Miner/IMG20220324122538.jpg",
+      "actual": 13,
+      "predicted": 13
+    },
+    {
+      "image_id": "tomato-village-mamta-joshi-gehlot-github:val/Magnesium Deficiency/IMG20220323123948.jpg",
+      "actual": 14,
+      "predicted": 14
+    }
+  ],
+  "model_sha256": "6563b538f0e6515b7cbd1b1c134b26be942a275cbae28159e2d55a96b65301d0"
+}

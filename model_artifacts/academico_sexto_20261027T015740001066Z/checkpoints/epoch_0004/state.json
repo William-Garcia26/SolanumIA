@@ -1,0 +1,196 @@
+{
+  "format": 1,
+  "completed_epoch": 4,
+  "history": [
+    {
+      "epoch": 1,
+      "training_loss": 0.6526053946232029,
+      "training_accuracy": 0.7893401015228426,
+      "validation_loss": 0.699381020112136,
+      "validation_accuracy": 0.7525773195876289,
+      "validation_macro_f1": 0.7257532590865924,
+      "learning_rate": 9.999999747378752e-06
+    },
+    {
+      "epoch": 2,
+      "training_loss": 0.5728043384862632,
+      "training_accuracy": 0.8147208121827412,
+      "validation_loss": 0.6551794279174706,
+      "validation_accuracy": 0.7525773195876289,
+      "validation_macro_f1": 0.7275058275058276,
+      "learning_rate": 9.999999747378752e-06
+    },
+    {
+      "epoch": 3,
+      "training_loss": 0.5108045252850011,
+      "training_accuracy": 0.8333333333333334,
+      "validation_loss": 0.6477878050705821,
+      "validation_accuracy": 0.7525773195876289,
+      "validation_macro_f1": 0.7273393273393274,
+      "learning_rate": 9.999999747378752e-06
+    },
+    {
+      "epoch": 4,
+      "training_loss": 0.5035734583076891,
+      "training_accuracy": 0.8367174280879864,
+      "validation_loss": 0.6579338316757655,
+      "validation_accuracy": 0.7525773195876289,
+      "validation_macro_f1": 0.7186054686054686,
+      "learning_rate": 9.999999747378752e-06
+    }
+  ],
+  "best_validation_loss": 0.6477878050705821,
+  "best_epoch": 3,
+  "callbacks": [
+    {
+      "best": 0.6477878050705821,
+      "wait": 1,
+      "stopped_epoch": 0,
+      "best_epoch": 2
+    },
+    {
+      "best": 0.6477878050705821,
+      "wait": 1,
+      "cooldown_counter": 0
+    }
+  ],
+  "rng_state": {
+    "bit_generator": "PCG64",
+    "state": {
+      "state": 326573629001649362433867010921207189194,
+      "inc": 124071108580137324698873603787241791409
+    },
+    "has_uint32": 0,
+    "uinteger": 4082703268
+  },
+  "identity": {
+    "classification": "EXPERIMENTAL_NO_VALIDADO",
+    "experiment": "sexto-ajuste-fino-controlado",
+    "fifth_model_sha256": "3d6706adc65512eb5a8558c4c6b34ac92ed1afe983272f60f81fa1005a37eae6",
+    "fifth_metadata_sha256": "21e8645b46b0b57f9671746759404ef0a609ab9f575385f5a57243beb1949db5",
+    "max_epochs": 8,
+    "batch_size": 8,
+    "learning_rate": 1e-05,
+    "classes": [
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Bacterial_spot",
+        "index": 0
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Early_blight",
+        "index": 1
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Late_blight",
+        "index": 2
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Leaf_Mold",
+        "index": 3
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Septoria_leaf_spot",
+        "index": 4
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Spider_mites_Two_spotted_spider_mite",
+        "index": 5
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato__Target_Spot",
+        "index": 6
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato__Tomato_YellowLeaf__Curl_Virus",
+        "index": 7
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato__Tomato_mosaic_virus",
+        "index": 8
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_healthy",
+        "index": 9
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Early_blight",
+        "index": 10
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Healthy",
+        "index": 11
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Late_blight",
+        "index": 12
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Leaf Miner",
+        "index": 13
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Magnesium Deficiency",
+        "index": 14
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Nitrogen Deficiency",
+        "index": 15
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Pottassium Deficiency",
+        "index": 16
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Spotted Wilt Virus",
+        "index": 17
+      }
+    ],
+    "split_sha256": "afaa0406e1eecac0e3249c5422a2f8a22a228da33bd0a178f5dda958ac6eb81a",
+    "class_weights": [
+      0.9120370149612427,
+      0.8873873949050903,
+      0.8873873949050903,
+      0.9248826503753662,
+      0.8873873949050903,
+      0.8873873949050903,
+      0.8873873949050903,
+      0.8873873949050903,
+      0.8873873949050903,
+      0.9248826503753662,
+      0.9248826503753662,
+      6.566666603088379,
+      0.9248826503753662,
+      0.8873873949050903,
+      0.8873873949050903,
+      0.9656862616539001,
+      8.208333015441895,
+      0.8873873949050903
+    ],
+    "fine_tune_layers": [
+      "block_16_expand",
+      "block_16_depthwise",
+      "block_16_project",
+      "Conv_1"
+    ],
+    "architecture_sha256": "935c394a8ed19dc72796c744c607b3912d0da69f54521870f13844974dd332b7"
+  },
+  "model_sha256": "b071cf422d8f4aec5441467fe99280091b5012200b18f931d7bda177394e8c8b"
+}

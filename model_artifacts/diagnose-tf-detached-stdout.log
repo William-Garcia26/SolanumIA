@@ -1,0 +1,3 @@
+before_tensorflow pid=16548 cwd=C:\Users\Will\Documents\GitHub\SolanumIA elapsed=16524.000
+after_tensorflow pid=16548 cwd=C:\Users\Will\Documents\GitHub\SolanumIA elapsed=16529.484
+tensorflow=2.21.0 executable=C:\Users\Will\Documents\GitHub\SolanumIA\ml\.venv\Scripts\python.exe

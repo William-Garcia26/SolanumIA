@@ -14,6 +14,7 @@ const MAX_SIZE = 8 * 1024 * 1024;
 const TIPOS_PERMITIDOS = [
   "image/jpeg",
   "image/png",
+  "image/webp",
 ];
 
 export interface ErrorApi {

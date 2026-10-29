@@ -236,10 +236,18 @@ describe("App navigation", () => {
         },
       );
 
-      // Iniciar análisis de demostración.
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+        analysis_id: "app-real-001",
+        photo: { original_filename: "hoja-prueba.png", content_type: "image/png", size_bytes: 12288, width_px: 500, height_px: 500, sha256: null },
+        model: { model_id: "mobilenetv2", model_version: "7", classification: "EXPERIMENTAL_NO_VALIDADO" },
+        result: { status: "preliminary", findings: [], probabilities: [], limitations: [] },
+        warnings: [],
+      }), { status: 200 })));
+
+      // Iniciar análisis real.
       fireEvent.click(
         screen.getByRole("button", {
-          name: "Probar análisis (demo)",
+          name: "Analizar con IA",
         }),
       );
 
@@ -248,21 +256,16 @@ describe("App navigation", () => {
         await screen.findByRole(
           "heading",
           {
-            name: "Resultados de análisis",
+            name: "Análisis realizado con inteligencia artificial",
             level: 1,
           },
           { timeout: 6000 },
         ),
       ).toBeInTheDocument();
 
-      // Verificar que no presenta un diagnóstico real.
-      expect(
-        screen.getByText("No realizada"),
-      ).toBeInTheDocument();
-
       expect(
         sesionAnalisis.obtener()?.resultado.demo,
-      ).toBe(true);
+      ).toBe(false);
 
       // Abrir Reportes.
       fireEvent.click(

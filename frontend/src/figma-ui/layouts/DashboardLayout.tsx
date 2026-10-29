@@ -116,13 +116,13 @@ export default function DashboardLayout() {
             <button
               type="button"
               onClick={() => irAPagina("/dashboard/profile")}
-              aria-label="Abrir perfil de demostración"
+              aria-label="Abrir perfil"
               className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-white p-2 text-gray-700 hover:bg-gray-50 sm:px-3"
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2E7D32] text-white">
                 <User aria-hidden="true" className="h-5 w-5" />
               </span>
-              <span className="hidden text-sm font-medium sm:inline">Modo demo</span>
+              <span className="hidden text-sm font-medium sm:inline">Prototipo académico</span>
             </button>
           </header>
           <main

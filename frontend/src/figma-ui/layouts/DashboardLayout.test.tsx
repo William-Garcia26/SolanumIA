@@ -54,7 +54,7 @@ describe("Navegación de SolanumIA", () => {
 
         fireEvent.click(
             screen.getByRole("button", {
-                name: "Abrir perfil de demostración",
+                name: "Abrir perfil",
             })
         );
 

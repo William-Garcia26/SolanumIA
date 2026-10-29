@@ -47,9 +47,9 @@ function esFoto(valor: unknown): boolean {
 function esModelo(valor: unknown): boolean {
   if (valor === null) return true;
 
-  return (
-    esObjeto(valor) && esTexto(valor.model_id) && esTexto(valor.model_version)
-  );
+  return esObjeto(valor) && esTexto(valor.model_id) && esTexto(valor.model_version) &&
+    (valor.classification === undefined || valor.classification === null ||
+      valor.classification === "EXPERIMENTAL_NO_VALIDADO");
 }
 
 // Comprobar un hallazgo preliminar.
@@ -91,6 +91,12 @@ function esHallazgo(valor: unknown): boolean {
   return true;
 }
 
+function esProbabilidad(valor: unknown): boolean {
+  return esObjeto(valor) && esTexto(valor.source_id) && esTexto(valor.original_label) &&
+    typeof valor.probability === "number" && Number.isFinite(valor.probability) &&
+    valor.probability >= 0 && valor.probability <= 1;
+}
+
 // Comprobar el resultado del análisis.
 function esResultado(valor: unknown): boolean {
   if (!esObjeto(valor)) return false;
@@ -104,7 +110,8 @@ function esResultado(valor: unknown): boolean {
   }
 
   if (valor.status === "preliminary") {
-    return Array.isArray(valor.findings) && valor.findings.every(esHallazgo);
+    return Array.isArray(valor.findings) && valor.findings.every(esHallazgo) &&
+      Array.isArray(valor.probabilities) && valor.probabilities.every(esProbabilidad);
   }
 
   return false;

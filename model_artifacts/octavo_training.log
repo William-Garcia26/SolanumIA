@@ -1,0 +1,2 @@
+{"epoch": 1, "training_loss": 0.4366975330869826, "training_accuracy": 0.8551640792042391, "validation_loss": 0.5398751507446016, "validation_accuracy": 0.8041237113402062, "validation_macro_f1": 0.7414529914529914, "learning_rate": 1.9999999949504854e-06}
+{"epoch": 2, "training_loss": 0.4149162818632616, "training_accuracy": 0.8591614762480245, "validation_loss": 0.5387348070279839, "validation_accuracy": 0.8041237113402062, "validation_macro_f1": 0.7394105894105895, "learning_rate": 1.9999999949504854e-06}

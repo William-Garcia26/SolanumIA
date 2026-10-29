@@ -1,0 +1,178 @@
+{
+  "classification": "EXPERIMENTAL_NO_VALIDADO",
+  "mode": "EXPERIMENTO_ACADEMICO",
+  "selection_sha256": "ad825316aaa7e57590e3e3f0157def3705d98a31184b636027f59439d8a670fd",
+  "selection_version": "candidatos-503-90-v1",
+  "partition_counts": {
+    "desarrollo": 485,
+    "evaluacion_provisional": 74
+  },
+  "classes": [
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato_Bacterial_spot",
+      "index": 0
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato_Early_blight",
+      "index": 1
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato_Late_blight",
+      "index": 2
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato_Leaf_Mold",
+      "index": 3
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato_Septoria_leaf_spot",
+      "index": 4
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato_Spider_mites_Two_spotted_spider_mite",
+      "index": 5
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato__Target_Spot",
+      "index": 6
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato__Tomato_YellowLeaf__Curl_Virus",
+      "index": 7
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato__Tomato_mosaic_virus",
+      "index": 8
+    },
+    {
+      "source_id": "plantvillage-emmarex-plantdisease",
+      "original_label": "Tomato_healthy",
+      "index": 9
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Early_blight",
+      "index": 10
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Healthy",
+      "index": 11
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Late_blight",
+      "index": 12
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Leaf Miner",
+      "index": 13
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Magnesium Deficiency",
+      "index": 14
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Nitrogen Deficiency",
+      "index": 15
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Pottassium Deficiency",
+      "index": 16
+    },
+    {
+      "source_id": "tomato-village-mamta-joshi-gehlot-github",
+      "original_label": "Spotted Wilt Virus",
+      "index": 17
+    }
+  ],
+  "seed": 20261024,
+  "architecture": "MobileNetV2",
+  "device": "CPU",
+  "epochs": 5,
+  "batch_size": 4,
+  "pretrained_weights": "imagenet",
+  "weights_path": "C:\\Users\\Will\\.keras\\models\\mobilenet_v2_weights_tf_dim_ordering_tf_kernels_1.0_224_no_top.h5",
+  "weights_sha256": "f8aff69536bd77a692c594f559c798c19bf7f3f36668fc9fa00b21c6aab4797c",
+  "weights_source": "https://storage.googleapis.com/tensorflow/keras-applications/mobilenet_v2/mobilenet_v2_weights_tf_dim_ordering_tf_kernels_1.0_224_no_top.h5",
+  "base_trainable": false,
+  "batch_normalization_training": false,
+  "preprocessing": "raw RGB / 127.5 - 1, applied once in model",
+  "optimizer": {
+    "name": "Adam",
+    "learning_rate": 0.001,
+    "beta_1": 0.9,
+    "beta_2": 0.999,
+    "epsilon": 1e-07
+  },
+  "metrics": [
+    {
+      "epoch": 1,
+      "loss": 5.643175025330376,
+      "training_accuracy": 0.04536082474226804,
+      "samples": 485
+    },
+    {
+      "epoch": 2,
+      "loss": 3.177428456772234,
+      "training_accuracy": 0.08453608247422681,
+      "samples": 485
+    },
+    {
+      "epoch": 3,
+      "loss": 2.3776569238643055,
+      "training_accuracy": 0.22474226804123712,
+      "samples": 485
+    },
+    {
+      "epoch": 4,
+      "loss": 1.9392217338853275,
+      "training_accuracy": 0.35051546391752575,
+      "samples": 485
+    },
+    {
+      "epoch": 5,
+      "loss": 1.5861052297401366,
+      "training_accuracy": 0.44742268041237115,
+      "samples": 485
+    }
+  ],
+  "development_inference_prediction_counts": [
+    1,
+    4,
+    17,
+    10,
+    24,
+    1,
+    1,
+    27,
+    99,
+    102,
+    9,
+    6,
+    2,
+    15,
+    31,
+    34,
+    9,
+    93
+  ],
+  "training_seconds": 790.7810000000754,
+  "tensorflow_version": "2.21.0",
+  "keras_version": "3.15.1",
+  "python_version": "3.11.9",
+  "limitations": "Experimental only; no independent evaluation or acquisition independence established."
+}

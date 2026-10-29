@@ -1,0 +1,149 @@
+{
+  "classification": "EXPERIMENTAL_NO_VALIDADO",
+  "config": {
+    "identifier": "first-tomato-technical-preliminary",
+    "version": "1.0.0",
+    "seed": 20261024,
+    "stage": "technical_preliminary",
+    "architecture": "MobileNetV2",
+    "image_size": [
+      224,
+      224
+    ],
+    "batch_size": 4,
+    "epochs": 1,
+    "classes": [
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Bacterial_spot",
+        "index": 0
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Early_blight",
+        "index": 1
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Late_blight",
+        "index": 2
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Leaf_Mold",
+        "index": 3
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Septoria_leaf_spot",
+        "index": 4
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_Spider_mites_Two_spotted_spider_mite",
+        "index": 5
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato__Target_Spot",
+        "index": 6
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato__Tomato_YellowLeaf__Curl_Virus",
+        "index": 7
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato__Tomato_mosaic_virus",
+        "index": 8
+      },
+      {
+        "source_id": "plantvillage-emmarex-plantdisease",
+        "original_label": "Tomato_healthy",
+        "index": 9
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Early_blight",
+        "index": 10
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Healthy",
+        "index": 11
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Late_blight",
+        "index": 12
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Leaf Miner",
+        "index": 13
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Magnesium Deficiency",
+        "index": 14
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Nitrogen Deficiency",
+        "index": 15
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Pottassium Deficiency",
+        "index": 16
+      },
+      {
+        "source_id": "tomato-village-mamta-joshi-gehlot-github",
+        "original_label": "Spotted Wilt Virus",
+        "index": 17
+      }
+    ],
+    "resource_limits": {
+      "device": "cpu",
+      "max_workers": 2,
+      "max_images": 720,
+      "pretrained_weights": "none"
+    },
+    "manifest_sha256": [
+      [
+        "plantvillage-emmarex-plantdisease",
+        "a2decf801ce32319ceb936b1e215e42373d466092ce7ad7310fde88c1342193b"
+      ],
+      [
+        "tomato-village-mamta-joshi-gehlot-github",
+        "8eb7815a98fcc62c95578e80ef880127abdd6d569254adaa417a918a651d4db9"
+      ]
+    ],
+    "catalog_path": "reports/b3b_tomato_canonical_catalog.csv",
+    "b3c_status": "NO_AUTORIZADO",
+    "training_authorized": false
+  },
+  "tensorflow_version": "2.21.0",
+  "metrics": [
+    {
+      "epoch": 1,
+      "loss": 2.907880244795809,
+      "training_accuracy": 0.0577319587628866,
+      "samples": 485
+    }
+  ],
+  "evaluation": "training batches only; no independent evaluation",
+  "mode": "EXPERIMENTO_ACADEMICO",
+  "selection_sha256": "ad825316aaa7e57590e3e3f0157def3705d98a31184b636027f59439d8a670fd",
+  "selection_version": "candidatos-503-90-v1",
+  "partition_counts": {
+    "desarrollo": 485,
+    "evaluacion_provisional": 74
+  },
+  "technical_checks": "frozen inventory, reduced selection, complete groups, exclusions, paths and SHA-256",
+  "limitations": "No validated model; evaluation and test excluded; acquisition independence not established.",
+  "python_version": "3.11.9",
+  "keras_version": "3.15.1",
+  "training_seconds": 168.0470000000205
+}

@@ -64,7 +64,7 @@ function seleccionarFoto(tipo = "image/png") {
 
 function pulsarApi() {
   fireEvent.click(
-    screen.getByRole("button", { name: "Probar conexión con API" }),
+    screen.getByRole("button", { name: "Analizar con IA" }),
   );
 }
 
@@ -100,18 +100,18 @@ describe("Analizar hoja: integración con API", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Probar conexión con API" }),
+      screen.queryByRole("button", { name: "Analizar con IA" }),
     ).not.toBeInTheDocument();
     expect(enviarMock).not.toHaveBeenCalled();
 
     confirmarPrivacidad();
 
     expect(
-      screen.getByRole("button", { name: "Probar conexión con API" }),
+      screen.getByRole("button", { name: "Analizar con IA" }),
     ).toBeDisabled();
   });
 
-  it("envía la fotografía seleccionada al pulsar el botón API", async () => {
+  it("guarda y presenta el resultado HTTP 200 real, sin convertirlo en demo", async () => {
 
     enviarMock.mockResolvedValue({
       analysis_id: "prueba-001",
@@ -123,10 +123,12 @@ describe("Analizar hoja: integración con API", () => {
         height_px: 500,
         sha256: null,
       },
-      model: null,
+      model: { model_id: "mobilenetv2", model_version: "7", classification: "EXPERIMENTAL_NO_VALIDADO" },
       result: {
-        status: "inconclusive",
+        status: "preliminary",
+        findings: [{ model_output_label: "Tomato_Bacterial_spot", catalog_reference: null, confidence: { value: 0.82, scale: "softmax_probability" } }],
         limitations: [],
+        probabilities: [{ source_id: "test", original_label: "Tomato_Bacterial_spot", probability: 0.82 }],
       },
       warnings: [],
     });
@@ -140,10 +142,11 @@ describe("Analizar hoja: integración con API", () => {
     await waitFor(() => expect(enviarMock).toHaveBeenCalledOnce());
     expect(enviarMock.mock.calls[0]?.[0]).toBe(archivo);
     expect(enviarMock.mock.calls[0]?.[1]).toBeInstanceOf(AbortSignal);
-    expect(
-      await screen.findByRole("status"),
-    ).toHaveTextContent("El servidor respondió");
-    expect(sesionAnalisis.obtener()).toBeNull();
+    await waitFor(() => expect(sesionAnalisis.obtener()?.resultado.demo).toBe(false));
+    expect(sesionAnalisis.obtener()?.resultado).toMatchObject({
+      demo: false,
+      respuesta: { model: { classification: "EXPERIMENTAL_NO_VALIDADO" } },
+    });
   });
 
   it("explica el 503 sin inventar un diagnóstico", async () => {
@@ -161,7 +164,7 @@ describe("Analizar hoja: integración con API", () => {
     pulsarApi();
 
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "todavía no está disponible (503)",
+      "No se generó ningún resultado",
     );
     expect(sesionAnalisis.obtener()).toBeNull();
   });
@@ -185,19 +188,6 @@ describe("Analizar hoja: integración con API", () => {
     expect(sesionAnalisis.obtener()).toBeNull();
   });
 
-  it("no envía WEBP al backend actual", async () => {
-    mostrarPantalla();
-    confirmarPrivacidad();
-    seleccionarFoto("image/webp");
-
-    pulsarApi();
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "La API solamente acepta fotografías JPG o PNG.",
-    );
-    expect(enviarMock).not.toHaveBeenCalled();
-  });
-
   it("permite cancelar una petición API en curso", async () => {
     enviarMock.mockImplementation((_archivo, signal) =>
       new Promise((_resolve, reject) => {
@@ -219,7 +209,7 @@ describe("Analizar hoja: integración con API", () => {
     pulsarApi();
 
     expect(
-      screen.getByRole("button", { name: "Conectando con API..." }),
+      screen.getByRole("button", { name: "Analizando con IA..." }),
     ).toBeDisabled();
     const signal = enviarMock.mock.calls[0]?.[1];
     expect(signal?.aborted).toBe(false);
@@ -231,7 +221,7 @@ describe("Analizar hoja: integración con API", () => {
     expect(signal?.aborted).toBe(true);
     await waitFor(() => {
       expect(
-        screen.getByRole("button", { name: "Probar conexión con API" }),
+        screen.getByRole("button", { name: "Analizar con IA" }),
       ).toBeDisabled();
     });
     expect(sesionAnalisis.obtener()).toBeNull();

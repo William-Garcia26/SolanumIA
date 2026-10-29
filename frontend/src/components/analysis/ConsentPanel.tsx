@@ -41,9 +41,8 @@ export function ConsentPanel({ onDone }: ConsentPanelProps) {
             </h2>
 
             <p className="text-muted-foreground">
-                SolanumIA permite probar una demostración local
-                o enviar una fotografía al servidor de SolanumIA
-                para comprobar su recepción.
+                SolanumIA envía una fotografía al servidor para realizar un
+                análisis con inteligencia artificial.
             </p>
 
             <div className="space-y-3 rounded-xl border border-border bg-muted/40 p-4">
@@ -52,20 +51,13 @@ export function ConsentPanel({ onDone }: ConsentPanelProps) {
                 </p>
 
                 <p className="text-sm text-muted-foreground">
-                    Seleccionar una fotografía o pulsar
-                    «Probar análisis (demo)» no la envía al servidor.
-                    La fotografía y el resultado de demostración
-                    se mantienen temporalmente en la memoria del navegador.
-                </p>
-
-                <p className="text-sm text-muted-foreground">
-                    Al pulsar «Probar conexión con API», se envía
+                    Al pulsar «Analizar con IA», se envía
                     el archivo original de la fotografía, junto con
                     su nombre y tipo, al servidor de SolanumIA.
                     El servidor lo procesa temporalmente para validar
                     su formato, tamaño y contenido. Actualmente no
-                    genera un diagnóstico ni utiliza la fotografía
-                    para entrenar modelos.
+                    utiliza un modelo MobileNetV2 en proceso de validación
+                    científica; no emplea la fotografía para entrenar modelos.
                 </p>
 
                 <p className="text-sm text-muted-foreground">
@@ -85,11 +77,6 @@ export function ConsentPanel({ onDone }: ConsentPanelProps) {
                     personales en la fotografía o en el nombre del archivo.
                 </p>
             </div>
-
-            <p className="text-sm text-muted-foreground">
-                Esta demostración no genera diagnósticos agrícolas
-                mediante inteligencia artificial.
-            </p>
 
             {error && (
                 <p role="alert" className="text-sm text-tomato">

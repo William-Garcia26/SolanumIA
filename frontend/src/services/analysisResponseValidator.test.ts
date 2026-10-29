@@ -42,6 +42,7 @@ describe("Validación de respuestas de FastAPI", () => {
       model: {
         model_id: "modelo-prueba",
         model_version: "1.0",
+        classification: "EXPERIMENTAL_NO_VALIDADO",
       },
 
       result: {
@@ -54,6 +55,9 @@ describe("Validación de respuestas de FastAPI", () => {
           },
         ],
         limitations: [],
+        probabilities: [
+          { source_id: "prueba", original_label: "clase-prueba", probability: 0.9 },
+        ],
       },
     };
 

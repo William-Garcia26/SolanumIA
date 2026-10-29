@@ -1,3 +1,5 @@
+import type { AnalysisResponse } from "../services/analysisTypes";
+
 export interface Consentimiento {
     guardarHistorial: boolean;
     guardarImagenes: boolean;
@@ -12,7 +14,7 @@ export type Categoria =
     | "deficiencia_nutricional"
     | "no_concluyente";
 
-export interface ResultadoAnalisis {
+export interface ResultadoDemostracion {
     id: string;
     fecha: string;
     categoria: Categoria;
@@ -22,3 +24,17 @@ export interface ResultadoAnalisis {
     concluyente: boolean;
     demo: true;
 }
+
+export interface ResultadoExperimental {
+    id: string;
+    fecha: string;
+    categoria: "no_concluyente";
+    etiqueta: string;
+    confianza: number;
+    incertidumbre: number;
+    concluyente: false;
+    demo: false;
+    respuesta: AnalysisResponse;
+}
+
+export type ResultadoAnalisis = ResultadoDemostracion | ResultadoExperimental;
